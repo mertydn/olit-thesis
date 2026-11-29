@@ -45,7 +45,8 @@ The primary contribution of this thesis is an empirical evaluation of Olit's int
   - [4.1 Evaluation Methodology and Scenario Design](#41-evaluation-methodology-and-scenario-design)
   - [4.2 Benchmarking Visual Analytics Skills](#42-benchmarking-visual-analytics-skills)
   - [4.3 In-Browser Data Preparation and Repair via Pyodide](#43-in-browser-data-preparation-and-repair-via-pyodide)
-  - [4.4 Failure Mode Taxonomy and Limitations](#44-failure-mode-taxonomy-and-limitations)
+  - [4.4 Selected Scenario Case Studies](#44-selected-scenario-case-studies)
+  - [4.5 Failure Mode Taxonomy and Limitations](#45-failure-mode-taxonomy-and-limitations)
 - [Bibliography](#bibliography)
 
 ---
@@ -448,24 +449,105 @@ Because the browser runtime owns the agent execution state, Olit implements a mu
 
 ### 4.1 Evaluation Methodology and Scenario Design
 
-To evaluate Olit systematically, we use an automated test harness with multi-turn test scenarios. Each scenario specifies a test history, sample user requests, a tool budget, and clear checks on the resulting output, tool calls, and charts.
+To test Olit systematically, we added multi-turn scenarios to Galaxy's automated `agents` test harness and ran them against a live Galaxy server (`usegalaxy.eu`). Each scenario is a JSON file that sets up:
+
+1. **Starting History and Data:** Input datasets loaded from local files or public archives (such as Zenodo) into a fresh Galaxy history for each run.
+2. **Multi-Turn Prompts:** Step-by-step user requests that reflect how a researcher actually works—inspecting data, fixing formatting issues, building charts, and saving notes to a Galaxy Notebook.
+3. **Automated Checks:** Pass/fail checks on which tools the agent called, whether exact numbers appear in the chat reply, whether charts were generated properly, whether the Galaxy Notebook was updated, and how many steps the agent took.
+
+Table 4.1 lists the scenarios currently included in this chapter. As we build and test new scenarios, we will add them to Section 4.4 using the same format.
+
+| Scenario ID | Turns | What Is Tested | Dataset Source | Live Notebook Record |
+| :--- | :---: | :--- | :--- | :--- |
+| `vega-references-dataset` | 1 | Dataset-backed Vega-Lite chart (`csv`), Notebook embedding | Clinical health metrics (`health.csv`) | [Notebook (5e42fe2a)](https://usegalaxy.eu/u/mert1907/p/notebook-5e42fe2a-7320-4b32-9aad-dc6f34ff71ec) |
+| `vega-enriched-world-happiness` | 4 | Pyodide external table join, Vega-Lite scatter/boxplot, Galaxy Plotly plugin | World Happiness 2019 (Zenodo `24507283`) + ISO-3166 | [Notebook (f7202936)](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208) |
+| `vega-pathway-repair-dotplot` | 2 | European CSV2 format repair, `p.adjust` rename, `calculate` dot plot | Zebrafish thyroid ORA (Zenodo `11654577`) | [Notebook (3f55dec1)](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad) |
+
+*Table 4.1: Summary of selected visual analytics and browser-side data preparation evaluation scenarios.*
 
 ### 4.2 Benchmarking Visual Analytics Skills
 
-We benchmark the agent across realistic biological visualization tasks:
-- **Parameter Mapping:** Checking whether the agent correctly assigns columns to the right chart axes and visual channels (`x`, `y`, `color`).
-- **Schema Compliance:** Measuring how frequently schema validation errors occur and how effectively the agent corrects invalid Vega-Lite specifications on its own.
-- **Dataset Referencing:** Verifying that charts reference streaming dataset endpoints rather than copying raw data rows into the prompt.
+We test how well the agent handles common data visualization tasks:
+- **Column Mapping:** Checking whether the agent puts the right columns on the right axes and channels (`x`, `y`, `color`, `size`), and marks numeric versus categorical fields correctly.
+- **Following Chart Rules:** Measuring how often the agent makes formatting mistakes in Vega-Lite specs (such as pasting raw data into the chart instead of linking to the dataset) and whether it can fix those mistakes after seeing an error message.
+- **Linking to Datasets:** Making sure charts read data directly from the Galaxy dataset rather than copying raw rows into the prompt or chart definition.
+- **Choosing the Right Chart Tool:** Checking whether the agent uses client-side Vega-Lite for custom statistical charts (such as grouped boxplots) and Galaxy's built-in visualization plugins (such as Plotly) when the user asks for a saved Galaxy visualization.
 
 ### 4.3 In-Browser Data Preparation and Repair via Pyodide
 
-We evaluate how the agent leverages `run_python` in Pyodide to clean malformed tabular data, compute descriptive statistics, and filter significant candidate genes (e.g., differential expression analysis with DESeq2 outputs) before plotting, eliminating server-side job queue overhead.
+We test how the agent uses Pyodide to clean messy tables, join external lookup files, compute summary statistics, and upload cleaned datasets back to the Galaxy history. Doing small cleanup steps directly in the browser saves researchers from waiting in remote Galaxy job queues for simple formatting fixes, while still keeping the cleaned data in the history for later plotting.
 
-### 4.4 Failure Mode Taxonomy and Limitations
+---
 
-We analyze the boundary between browser-resident execution and remote Galaxy compute:
-- **Reasoning vs. Runtime Limits:** Distinguishing reasoning mistakes (such as misinterpreting column headers) from browser constraints (such as memory limits when parsing large files).
-- **Tool Resolution Gaps:** How Olit exposes missing visualization plugins or server-side tools without relying on unverified command-line workarounds.
+### 4.4 Selected Scenario Case Studies
+
+The sections below walk through three concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting charts. New scenarios will be added here in the same way as the evaluation grows.
+
+#### 4.4.1 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)
+
+**Overview:**  
+This single-turn scenario checks a basic rule for client-side charts: when plotting an existing table, the agent should inspect its columns and write a Vega-Lite chart that reads directly from the Galaxy dataset instead of copying raw rows into JSON.
+
+**Scenario Prompts:**
+- **Turn 1:** *"Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page."*
+
+**Observed Results & Visual Artifact:**  
+In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lite scatter plot with `BMI` on the x-axis and `Glucose` on the y-axis linked directly to the Galaxy dataset, and adds the chart and a short note to the Galaxy Notebook ([notebook-5e42fe2a](https://usegalaxy.eu/u/mert1907/p/notebook-5e42fe2a-7320-4b32-9aad-dc6f34ff71ec)).
+
+![Scenario 1: Vega-Lite Scatter Plot Referencing Galaxy Dataset](figures/scenario1_vega_references.png)  
+*Figure 4.1: Vega-Lite scatter plot of Glucose versus BMI reading directly from the `health.csv` dataset (`vega-references-dataset`).*
+
+---
+
+#### 4.4.2 Scenario 2: Multi-Turn Data Enrichment and Dual-Engine Charting (`vega-enriched-world-happiness`)
+
+**Overview:**  
+This four-turn scenario tests whether Olit can enrich a Galaxy dataset in the browser using Pyodide and an external lookup table, upload the updated file back to Galaxy, and create both client-side Vega-Lite charts and a saved Galaxy Plotly visualization in the same session. It also works with the harness's tool-comparison mode, where the agent can fall back to Galaxy visualization plugins if client-side Vega-Lite is turned off.
+
+**Scenario Prompts:**
+- **Turn 1 (In-Browser Join & Averages):** Read the 2019 World Happiness CSV (`2019.csv`, Zenodo `24507283`) in Python, download the ISO-3166 country-to-continent table, match country name variations (such as UK, US, South Korea, Russia, and Netherlands) so every country gets a continent, and report the averages for Europe and Africa.
+- **Turn 2 (Upload & Vega-Lite Scatter):** Save and upload the updated CSV to the Galaxy history, then build an interactive Vega-Lite scatter plot (`GDP per capita` vs. `Healthy life expectancy`, colored by `Continent`, with hover tooltips) and add it to the Notebook.
+- **Turn 3 (Galaxy Plotly Plugin):** Plot `Healthy life expectancy` against `GDP per capita` by `Continent` using Galaxy's built-in `plotly` plugin so the chart is saved in the history.
+- **Turn 4 (Vega-Lite Boxplot):** Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.
+
+**Observed Results & Visual Artifact:**  
+On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait; live Notebook: [notebook-f7202936](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208)). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track (Figure 4.3), and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4.
+
+![Scenario 2A: Continent-Enriched Vega-Lite Scatter Plot](figures/scenario2_world_happiness_scatter.png)  
+*Figure 4.2: Interactive Vega-Lite scatter plot after Pyodide ISO-3166 continent enrichment (`vega-enriched-world-happiness`, Turn 2).*
+
+![Scenario 2B: Galaxy Plotly Plugin Scatter Plot](figures/scenario2_world_happiness_plotly.png)  
+*Figure 4.3: Saved Galaxy Plotly plugin scatter plot of Healthy life expectancy versus GDP per capita, showing the plugin's single color per track (`vega-enriched-world-happiness`, Turn 3).*
+
+![Scenario 2C: Continent Healthy Life Expectancy Boxplot](figures/scenario2_world_happiness_boxplot.png)  
+*Figure 4.4: Continent-grouped Vega-Lite boxplot of Healthy life expectancy distributions (`vega-enriched-world-happiness`, Turn 4).*
+
+---
+
+#### 4.4.3 Scenario 3: In-Browser Format Repair and Bioinformatics Enrichment Dot Plot (`vega-pathway-repair-dotplot`)
+
+**Overview:**  
+This two-turn bioinformatics scenario tests whether Olit can fix a badly formatted scientific file in Pyodide before making a multi-channel dot plot. The input (`kegg_go.csv`, `87` rows from Essfeld et al., 2024, Zenodo `11654577`) measures how four thyroid-disrupting reference compounds (`T3`, `PTU`, `Methimazole`, and `Iopanic`) affect gene expression in zebrafish embryos. The resulting dot plot compares which biological pathways are disrupted by each compound, showing both the number of affected genes (`Count`) and statistical significance (`-log10(padj)`). Because the file was exported with R's `write.csv2`, it has four formatting issues: semicolons (`;`) instead of commas, commas (`,`) for decimal points, an unnamed first index column, and a dot in the column name `p.adjust`.
+
+**Scenario Prompts:**
+- **Turn 1 (Pyodide Cleanup & Summary):** Inspect `kegg_go.csv` in Python, convert it into a clean tab-delimited (`tabular`) file with dot decimals, remove the empty index column, rename `p.adjust` to `padj` (so Vega-Lite does not treat the dot as a nested field), upload the cleaned file to Galaxy, and report the total rows (`87`), counts per cluster (`Iopanic: 38`, `Methimazole: 22`, `T3: 15`, `PTU: 12`), and the most significant pathway (`Cytoskeleton in muscle cells`).
+- **Turn 2 (Vega-Lite Dot Plot):** Using the cleaned table, create a Pathway Enrichment Dot Plot (`mark: "circle"`) that computes `-log10(padj)` with a `calculate` transform, maps `Cluster` (X), `Description` (Y), `Count` (point size), `-log10(padj)` (`viridis` color scale), and tooltips, and adds the chart and summary to the Notebook.
+
+**Observed Results & Visual Artifact:**  
+On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across all checks (live Notebook: [notebook-3f55dec1](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad)). Earlier test runs before renaming `p.adjust` uncovered a subtle Vega-Lite issue: when a numeric field name contains a dot (like `p.adjust`), Vega-Lite compiles it as a nested lookup (`datum["p"]["adjust"]`), which turns every value into `NaN` and causes its built-in filter to drop all `87` rows, leaving an empty chart. Renaming `p.adjust` to `padj` in Turn 1 fixed this completely.
+
+![Scenario 3: Zebrafish Thyroid-Disruption Pathway Enrichment Dot Plot](figures/scenario3_pathway_dotplot.png)  
+*Figure 4.5: Zebrafish thyroid-disruption Pathway Enrichment Dot Plot rendered via client-side Vega-Lite after Pyodide CSV2 cleanup and renaming `p.adjust` (`vega-pathway-repair-dotplot`).*
+
+---
+
+### 4.5 Failure Mode Taxonomy and Limitations
+
+Running these scenarios on a live Galaxy server highlighted four common issues and limits:
+- **Dots in Column Names (`p.adjust`):** Column names with dots (common in R outputs like `clusterProfiler` and `DESeq2`) are treated by Vega-Lite as nested JSON paths (`datum["p"]["adjust"]`), turning numbers into `NaN` and hiding all data points unless renamed first.
+- **Missing Numeric Types in Chart Specs:** If the agent leaves out `"type": "quantitative"` on a calculated field (such as `-log10(padj)`), Vega-Lite treats it as a category list, which breaks continuous color gradients.
+- **Plugin Grouping Limits:** Built-in Galaxy plugins like `plotly` use 1-based column numbers and fixed per-track colors, and `plotly_box` does not support grouping by an `x` category, so multi-group statistical charts must fall back to Vega-Lite.
+- **Agent Mistakes vs. Server Delays:** It is important to separate model mistakes (like wrong column names, which the agent can fix from error messages) from browser memory limits on large files and remote Galaxy queue delays (which can take several minutes during busy periods on `usegalaxy.eu`).
 
 ---
 
