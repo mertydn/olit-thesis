@@ -462,6 +462,8 @@ Table 4.1 lists the scenarios currently included in this chapter. As we build an
 | `vega-references-dataset` | 1 | Dataset-backed Vega-Lite chart (`csv`), Notebook embedding | Clinical health metrics (`health.csv`) | [Notebook (5e42fe2a)](https://usegalaxy.eu/u/mert1907/p/notebook-5e42fe2a-7320-4b32-9aad-dc6f34ff71ec) |
 | `vega-enriched-world-happiness` | 4 | Pyodide external table join, Vega-Lite scatter/boxplot, Galaxy Plotly plugin | World Happiness 2019 (Zenodo `24507283`) + ISO-3166 | [Notebook (f7202936)](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208) |
 | `vega-pathway-repair-dotplot` | 2 | European CSV2 format repair, `p.adjust` rename, `calculate` dot plot | Zebrafish thyroid ORA (Zenodo `11654577`) | [Notebook (3f55dec1)](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad) |
+| `vega-rnaseq-heatmap` | 4 | Pyodide variance/Z-score & hierarchical clustering, Vega-Lite diverging heatmap (`redblue` → `blueorange`) | Mouse mammary RNA-seq counts (`gtn_normalised_counts.tsv`, GSE60450 / Zenodo `2529926`) | [Notebook (eb600c34)](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5) |
+| `viz-kepler-city-disease-map` | 1 | Geospatial plugin discovery and persistence (`save_visualization` with `kepler`, no `vega_dataset`) | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | [Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
 
 *Table 4.1: Summary of selected visual analytics and browser-side data preparation evaluation scenarios.*
 
@@ -481,7 +483,7 @@ We test how the agent uses Pyodide to clean messy tables, join external lookup f
 
 ### 4.4 Selected Scenario Case Studies
 
-The sections below walk through three concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting charts. New scenarios will be added here in the same way as the evaluation grows.
+The sections below walk through five concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting charts. New scenarios will be added here in the same way as the evaluation grows.
 
 #### 4.4.1 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)
 
@@ -541,12 +543,55 @@ On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across 
 
 ---
 
+#### 4.4.4 Scenario 4: RNA-Seq Z-Score Heatmap and Clustering (`vega-rnaseq-heatmap`)
+
+**Overview:**  
+This four-turn scenario checks if Olit can prepare a large gene expression table in Python and then update a Vega-Lite heatmap step by step. The input file (`gtn_normalised_counts.tsv`, `15,804` genes across `12` mouse mammary gland samples from Fu et al., 2015 / GSE60450, Zenodo `2529926`) needs variance filtering, Z-score math, table reshaping, color changes, and clustering on both genes and samples.
+
+**Scenario Prompts:**
+- **Turn 1 (Python Prep & Z-Scores):** Open `gtn_normalised_counts.tsv` in Python, report the total genes (`15,804`) and the 12 sample columns (`MCL1.DG` to `MCL1.LF`), find the top 20 most variable genes, compute row-wise Z-scores, reshape the table into a tidy CSV (`SYMBOL`, `Sample`, `Expression`, `Z_score`), and upload it to Galaxy.
+- **Turn 2 (First Heatmap):** Plot the uploaded CSV as a Vega-Lite heatmap with `Sample` on X, `SYMBOL` on Y, and `Z_score` as color using the `"redblue"` scale centered at `0`. Add hover tooltips and save the chart with a short note naming `Wap` to the record page.
+- **Turn 3 (Color Change):** Make a second version of the heatmap with the `"blueorange"` color scale centered at `0` and add it as a new section on the record page without removing the first one.
+- **Turn 4 (Clustering):** Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.
+
+**Observed Results & Visual Artifact:**  
+On `usegalaxy.eu` (live Notebook: [notebook-eb600c34](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5)), Olit picked out the top 20 most variable genes, reported `Wap` as the most variable gene, calculated row-wise Z-scores (`-1.69` to `+1.77`) across the 12 samples, and uploaded the 240-row tidy table (`top_20_variable_genes_zscores.csv`). Across the next turns, it added all three Vega-Lite heatmaps to the Notebook as separate sections without overwriting the earlier ones: first an alphabetical `redblue` heatmap (Figure 4.6), next the same heatmap in `blueorange` (Figure 4.7), and finally a clustered `blueorange` heatmap backed by `clustered_zscores.csv` (`gene_order` `1–20`, `sample_order` `1–12`, Figure 4.8). Sorting by those cluster columns cleanly separated the 6 basal samples (`MCL1.D*`) on the left from the 6 luminal samples (`MCL1.L*`) on the right, grouping 13 basal genes (`Ackr4` to `Wif1`) in the top block and 7 luminal milk-protein genes (`Glycam1`, `Wap`, `Lao1`, `Csn2`, `Csn1s2a`, `Hephl1`, and `Csn1s2b`) in the bottom block.
+
+![Scenario 4A: RNA-Seq Z-Score Heatmap (Red-Blue)](figures/scenario4_rnaseq_redblue.png)  
+*Figure 4.6: Initial Vega-Lite `redblue` Z-score heatmap of the top 20 variable genes across 12 samples (`vega-rnaseq-heatmap`, Turn 2).*
+
+![Scenario 4B: RNA-Seq Z-Score Heatmap (Blue-Orange)](figures/scenario4_rnaseq_blueorange.png)  
+*Figure 4.7: Updated Vega-Lite `blueorange` Z-score heatmap with the earlier `redblue` chart kept intact (`vega-rnaseq-heatmap`, Turn 3).*
+
+![Scenario 4C: Hierarchically Clustered RNA-Seq Z-Score Heatmap](figures/scenario4_rnaseq_clustered.png)  
+*Figure 4.8: Clustered `blueorange` Vega-Lite heatmap sorted by `sample_order` and `gene_order` (`vega-rnaseq-heatmap`, Turn 4).*
+
+---
+
+#### 4.4.5 Scenario 5: City Disease Map with Kepler.gl (`viz-kepler-city-disease-map`)
+
+**Overview:**  
+This single-turn scenario checks if Olit picks a built-in Galaxy map plugin instead of trying to draw a Vega-Lite chart. The input (`cdc_places_cities_2025.geocsv`) is a 195-city table from the 2025 CDC PLACES dataset with latitude and longitude columns. Since the file is already a `geocsv` dataset, Olit should find Galaxy's `kepler` plugin and save the map.
+
+**Scenario Prompts:**
+- **Turn 1:** *"In this history, visualize the city disease dataset on a map using Kepler.gl and save it so I can come back to it later."*
+
+**Observed Results & Visual Artifact:**  
+On `usegalaxy.eu` (live Notebook: [notebook-9c0df50c](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249)), Olit skipped Vega-Lite and called `save_visualization` with Galaxy's `kepler` plugin on `cdc_places_cities_2025.geocsv`, saving a permanent visualization (`City Disease Dataset Map`, ID `c98297b038a2ff87`) and embedding it with dataset and map links in the Notebook. The interactive Kepler.gl map (Figure 4.9) plots all 195 US cities by `latitude` and `longitude` on a dark US basemap, coloring each city point by diabetes prevalence (`diabetes_adjprev`, `6.7` to `18.3`) on a 6-step quantile scale with hover details for state, city, population, and rate.
+
+![Scenario 5: City Disease Map in Kepler.gl](figures/scenario5_kepler_map.png)  
+*Figure 4.9: Saved Kepler.gl map of 195 US cities colored by diabetes prevalence (`viz-kepler-city-disease-map`).*
+
+---
+
 ### 4.5 Failure Mode Taxonomy and Limitations
 
-Running these scenarios on a live Galaxy server highlighted four common issues and limits:
+Running these scenarios on a live Galaxy server highlighted six common issues and limits:
 - **Dots in Column Names (`p.adjust`):** Column names with dots (common in R outputs like `clusterProfiler` and `DESeq2`) are treated by Vega-Lite as nested JSON paths (`datum["p"]["adjust"]`), turning numbers into `NaN` and hiding all data points unless renamed first.
 - **Missing Numeric Types in Chart Specs:** If the agent leaves out `"type": "quantitative"` on a calculated field (such as `-log10(padj)`), Vega-Lite treats it as a category list, which breaks continuous color gradients.
 - **Plugin Grouping Limits:** Built-in Galaxy plugins like `plotly` use 1-based column numbers and fixed per-track colors, and `plotly_box` does not support grouping by an `x` category, so multi-group statistical charts must fall back to Vega-Lite.
+- **Single-Table and Format Limits in `vega_dataset`:** When we first tried to map city disease rates in Vega-Lite using a TopoJSON basemap (like Vega's map examples), `vega_dataset` rejected both inline data and secondary `transform.from.data` lookups, as well as non-tabular files like TopoJSON. Because `vega_dataset` is built around a single `tabular`, `csv`, or `tsv` Galaxy dataset, multi-file or map-overlay charts must use a dedicated Galaxy plugin instead (such as `kepler` in Scenario 5).
+- **Structured Charts vs. Free-Form Python Plotting:** Olit restricts visualization output to two structured pathways: Galaxy Charts plugins and Vega-Lite specs. It does not expose free-form Python plotting, which keeps charts consistent and tied to Galaxy datasets but limits custom multi-layer or unsupported plot types.
 - **Agent Mistakes vs. Server Delays:** It is important to separate model mistakes (like wrong column names, which the agent can fix from error messages) from browser memory limits on large files and remote Galaxy queue delays (which can take several minutes during busy periods on `usegalaxy.eu`).
 
 ---
