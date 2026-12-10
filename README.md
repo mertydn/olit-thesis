@@ -1,4 +1,4 @@
-# Olit: A Browser-Native Autonomous AI Co-Scientist for the Galaxy Bioinformatics Platform
+# Evaluating Visual Analytics in Olit: A Browser-Native AI Agent for Galaxy
 
 **Master's Thesis Draft**  
 **Author:** Ali Mert Aydın  
@@ -513,16 +513,13 @@ This four-turn scenario tests whether Olit can enrich a Galaxy dataset in the br
 - **Turn 4 (Vega-Lite Boxplot):** Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.
 
 **Observed Results & Visual Artifact:**  
-On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait; live Notebook: [notebook-f7202936](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208)). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track (Figure 4.3), and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4.
+On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait; live Notebook: [notebook-f7202936](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208)). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track, and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4.
 
 ![Scenario 2A: Continent-Enriched Vega-Lite Scatter Plot](figures/scenario2_world_happiness_scatter.png)  
 *Figure 4.2: Interactive Vega-Lite scatter plot after Pyodide ISO-3166 continent enrichment (`vega-enriched-world-happiness`, Turn 2).*
 
-![Scenario 2B: Galaxy Plotly Plugin Scatter Plot](figures/scenario2_world_happiness_plotly.png)  
-*Figure 4.3: Saved Galaxy Plotly plugin scatter plot of Healthy life expectancy versus GDP per capita, showing the plugin's single color per track (`vega-enriched-world-happiness`, Turn 3).*
-
-![Scenario 2C: Continent Healthy Life Expectancy Boxplot](figures/scenario2_world_happiness_boxplot.png)  
-*Figure 4.4: Continent-grouped Vega-Lite boxplot of Healthy life expectancy distributions (`vega-enriched-world-happiness`, Turn 4).*
+![Scenario 2B: Continent Healthy Life Expectancy Boxplot](figures/scenario2_world_happiness_boxplot.png)  
+*Figure 4.3: Continent-grouped Vega-Lite boxplot of Healthy life expectancy distributions (`vega-enriched-world-happiness`, Turn 4).*
 
 ---
 
@@ -539,7 +536,7 @@ This two-turn bioinformatics scenario tests whether Olit can fix a badly formatt
 On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across all checks (live Notebook: [notebook-3f55dec1](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad)). Earlier test runs before renaming `p.adjust` uncovered a subtle Vega-Lite issue: when a numeric field name contains a dot (like `p.adjust`), Vega-Lite compiles it as a nested lookup (`datum["p"]["adjust"]`), which turns every value into `NaN` and causes its built-in filter to drop all `87` rows, leaving an empty chart. Renaming `p.adjust` to `padj` in Turn 1 fixed this completely.
 
 ![Scenario 3: Zebrafish Thyroid-Disruption Pathway Enrichment Dot Plot](figures/scenario3_pathway_dotplot.png)  
-*Figure 4.5: Zebrafish thyroid-disruption Pathway Enrichment Dot Plot rendered via client-side Vega-Lite after Pyodide CSV2 cleanup and renaming `p.adjust` (`vega-pathway-repair-dotplot`).*
+*Figure 4.4: Zebrafish thyroid-disruption Pathway Enrichment Dot Plot rendered via client-side Vega-Lite after Pyodide CSV2 cleanup and renaming `p.adjust` (`vega-pathway-repair-dotplot`).*
 
 ---
 
@@ -555,16 +552,16 @@ This four-turn scenario checks if Olit can prepare a large gene expression table
 - **Turn 4 (Clustering):** Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.
 
 **Observed Results & Visual Artifact:**  
-On `usegalaxy.eu` (live Notebook: [notebook-eb600c34](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5)), Olit picked out the top 20 most variable genes, reported `Wap` as the most variable gene, calculated row-wise Z-scores (`-1.69` to `+1.77`) across the 12 samples, and uploaded the 240-row tidy table (`top_20_variable_genes_zscores.csv`). Across the next turns, it added all three Vega-Lite heatmaps to the Notebook as separate sections without overwriting the earlier ones: first an alphabetical `redblue` heatmap (Figure 4.6), next the same heatmap in `blueorange` (Figure 4.7), and finally a clustered `blueorange` heatmap backed by `clustered_zscores.csv` (`gene_order` `1–20`, `sample_order` `1–12`, Figure 4.8). Sorting by those cluster columns cleanly separated the 6 basal samples (`MCL1.D*`) on the left from the 6 luminal samples (`MCL1.L*`) on the right, grouping 13 basal genes (`Ackr4` to `Wif1`) in the top block and 7 luminal milk-protein genes (`Glycam1`, `Wap`, `Lao1`, `Csn2`, `Csn1s2a`, `Hephl1`, and `Csn1s2b`) in the bottom block.
+On `usegalaxy.eu` (live Notebook: [notebook-eb600c34](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5)), Olit picked out the top 20 most variable genes, reported `Wap` as the most variable gene, calculated row-wise Z-scores (`-1.69` to `+1.77`) across the 12 samples, and uploaded the 240-row tidy table (`top_20_variable_genes_zscores.csv`). Across the next turns, it added all three Vega-Lite heatmaps to the Notebook as separate sections without overwriting the earlier ones: first an alphabetical `redblue` heatmap (Figure 4.5), next the same heatmap in `blueorange` (Figure 4.6), and finally a clustered `blueorange` heatmap backed by `clustered_zscores.csv` (`gene_order` `1–20`, `sample_order` `1–12`, Figure 4.7). Sorting by those cluster columns cleanly separated the 6 basal samples (`MCL1.D*`) on the left from the 6 luminal samples (`MCL1.L*`) on the right, grouping 13 basal genes (`Ackr4` to `Wif1`) in the top block and 7 luminal milk-protein genes (`Glycam1`, `Wap`, `Lao1`, `Csn2`, `Csn1s2a`, `Hephl1`, and `Csn1s2b`) in the bottom block.
 
 ![Scenario 4A: RNA-Seq Z-Score Heatmap (Red-Blue)](figures/scenario4_rnaseq_redblue.png)  
-*Figure 4.6: Initial Vega-Lite `redblue` Z-score heatmap of the top 20 variable genes across 12 samples (`vega-rnaseq-heatmap`, Turn 2).*
+*Figure 4.5: Initial Vega-Lite `redblue` Z-score heatmap of the top 20 variable genes across 12 samples (`vega-rnaseq-heatmap`, Turn 2).*
 
 ![Scenario 4B: RNA-Seq Z-Score Heatmap (Blue-Orange)](figures/scenario4_rnaseq_blueorange.png)  
-*Figure 4.7: Updated Vega-Lite `blueorange` Z-score heatmap with the earlier `redblue` chart kept intact (`vega-rnaseq-heatmap`, Turn 3).*
+*Figure 4.6: Updated Vega-Lite `blueorange` Z-score heatmap with the earlier `redblue` chart kept intact (`vega-rnaseq-heatmap`, Turn 3).*
 
 ![Scenario 4C: Hierarchically Clustered RNA-Seq Z-Score Heatmap](figures/scenario4_rnaseq_clustered.png)  
-*Figure 4.8: Clustered `blueorange` Vega-Lite heatmap sorted by `sample_order` and `gene_order` (`vega-rnaseq-heatmap`, Turn 4).*
+*Figure 4.7: Clustered `blueorange` Vega-Lite heatmap sorted by `sample_order` and `gene_order` (`vega-rnaseq-heatmap`, Turn 4).*
 
 ---
 
@@ -577,10 +574,10 @@ This single-turn scenario checks if Olit picks a built-in Galaxy map plugin inst
 - **Turn 1:** *"In this history, visualize the city disease dataset on a map using Kepler.gl and save it so I can come back to it later."*
 
 **Observed Results & Visual Artifact:**  
-On `usegalaxy.eu` (live Notebook: [notebook-9c0df50c](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249)), Olit skipped Vega-Lite and called `save_visualization` with Galaxy's `kepler` plugin on `cdc_places_cities_2025.geocsv`, saving a permanent visualization (`City Disease Dataset Map`, ID `c98297b038a2ff87`) and embedding it with dataset and map links in the Notebook. The interactive Kepler.gl map (Figure 4.9) plots all 195 US cities by `latitude` and `longitude` on a dark US basemap, coloring each city point by diabetes prevalence (`diabetes_adjprev`, `6.7` to `18.3`) on a 6-step quantile scale with hover details for state, city, population, and rate.
+On `usegalaxy.eu` (live Notebook: [notebook-9c0df50c](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249)), Olit skipped Vega-Lite and called `save_visualization` with Galaxy's `kepler` plugin on `cdc_places_cities_2025.geocsv`, saving a permanent visualization (`City Disease Dataset Map`, ID `c98297b038a2ff87`) and embedding it with dataset and map links in the Notebook. The interactive Kepler.gl map (Figure 4.8) plots all 195 US cities by `latitude` and `longitude` on a dark US basemap, coloring each city point by diabetes prevalence (`diabetes_adjprev`, `6.7` to `18.3`) on a 6-step quantile scale with hover details for state, city, population, and rate.
 
 ![Scenario 5: City Disease Map in Kepler.gl](figures/scenario5_kepler_map.png)  
-*Figure 4.9: Saved Kepler.gl map of 195 US cities colored by diabetes prevalence (`viz-kepler-city-disease-map`).*
+*Figure 4.8: Saved Kepler.gl map of 195 US cities colored by diabetes prevalence (`viz-kepler-city-disease-map`).*
 
 ---
 
