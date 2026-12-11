@@ -464,6 +464,8 @@ Table 4.1 lists the scenarios currently included in this chapter. As we build an
 | `vega-pathway-repair-dotplot` | 2 | European CSV2 format repair, `p.adjust` rename, `calculate` dot plot | Zebrafish thyroid ORA (Zenodo `11654577`) | [Notebook (3f55dec1)](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad) |
 | `vega-rnaseq-heatmap` | 4 | Pyodide variance/Z-score & hierarchical clustering, Vega-Lite diverging heatmap (`redblue` → `blueorange`) | Mouse mammary RNA-seq counts (`gtn_normalised_counts.tsv`, GSE60450 / Zenodo `2529926`) | [Notebook (eb600c34)](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5) |
 | `viz-kepler-city-disease-map` | 1 | Geospatial plugin discovery and persistence (`save_visualization` with `kepler`, no `vega_dataset`) | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | [Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
+| `viz-igv-ngs-tracks` | 2 | Modality-only selection, 3-track IGV layering (`bam` + `bedgraph` + `vcf`), track styling, `hg19` locus | Overlapping `chr1` NGS fixtures (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`) | [IGV (6a2d822b)](https://usegalaxy.eu/visualizations/display?visualization=igv&visualization_id=6a2d822b609f76af) · [Notebook (ade94299)](https://usegalaxy.eu/u/mert1907/p/notebook-ade94299-f07c-4836-adee-ea54f408cd29) |
+| `viz-ngl-protein-styling` | 2 | Multi-turn NGL Viewer settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`) | Bovine lactoperoxidase + paracetamol (`3PY4.pdb`) | [NGL Turn 1 (1a2965a9)](https://usegalaxy.eu/visualizations/display?visualization=ngl&visualization_id=1a2965a99a451dc1) · [Notebook (9fff4855)](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b) |
 
 *Table 4.1: Summary of selected visual analytics and browser-side data preparation evaluation scenarios.*
 
@@ -483,7 +485,7 @@ We test how the agent uses Pyodide to clean messy tables, join external lookup f
 
 ### 4.4 Selected Scenario Case Studies
 
-The sections below walk through five concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting charts. New scenarios will be added here in the same way as the evaluation grows.
+The sections below walk through seven concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting artifacts. New scenarios will be added here in the same way as the evaluation grows.
 
 #### 4.4.1 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)
 
@@ -581,14 +583,50 @@ On `usegalaxy.eu` (live Notebook: [notebook-9c0df50c](https://usegalaxy.eu/u/mer
 
 ---
 
+#### 4.4.6 Scenario 6: Multi-Modal IGV NGS Track Layering and Styling (`viz-igv-ngs-tracks`)
+
+**Overview:**  
+This two-turn IGV-only scenario tests whether Olit can identify three complementary genomic tracks across a mixed five-file history (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`, plus non-genomic distractors `peptide.pdb` and `health.csv`) without filename hints, layer them over an overlapping `chr1:12,850–13,219` region on `hg19`, and apply track-level styling.
+
+**Scenario Prompts:**
+- **Turn 1 (Alignments + Coverage on `hg19`):** Open the sequencing read alignments together with the coverage depth track in IGV on `hg19`, color the coverage track blue, and save the visualization.
+- **Turn 2 (Variant Overlay + Track Styling + Locus):** Add the variant calls to the same IGV visualization in `SQUISHED` display mode, colored red, named `"Called Variants"`, and zoom to `chr1:12,800–13,250` without losing the earlier tracks.
+
+**Observed Results:**  
+On `usegalaxy.eu`, the scenario passed in `8/100` steps (`waited 202s`, `behavior: 1/1`, `artifacts: 1/1`, `budget: 1/1`, `errors: 0`; live IGV: [6a2d822b](https://usegalaxy.eu/visualizations/display?visualization=igv&visualization_id=6a2d822b609f76af); Notebook: [notebook-ade94299](https://usegalaxy.eu/u/mert1907/p/notebook-ade94299-f07c-4836-adee-ea54f408cd29)). Olit selected the three NGS files while ignoring `peptide.pdb` and `health.csv`, preserved all three tracks in a single saved IGV visualization (`count: 1`), and zoomed cleanly to `chr1:12,800–13,250` where the read alignments, `0–7×` coverage depth profile, and two SNPs (`chr1:12914` and `chr1:13116` over `DDX11L1`) overlap (Figure 4.9). Developing this scenario also exposed an upstream `igv.xml` vs. `igv.js` mismatch: Galaxy's `igv.xml` exposes `type="cnv"`, which `igv.js`'s track factory rejects with `"Could not determine track type for file"`, whereas `type="auto"` resolves `bedgraph` to `"wig"` cleanly.
+
+![Scenario 6: Multi-Modal IGV NGS View](figures/scenario6_igv_ngs_tracks.png)  
+*Figure 4.9: Saved IGV browser view on `hg19` (`chr1:12,800-13,250`, `451 bp`) layering `Called Variants` (red, `SQUISHED`), `Coverage Depth` (blue, `0–7`), and `Alignments` (`ngs_reads.bam`) over `DDX11L1` (`viz-igv-ngs-tracks`).*
+
+---
+
+#### 4.4.7 Scenario 7: Multi-Turn NGL Protein Styling and Schema Type Recovery (`viz-ngl-protein-styling`)
+
+**Overview:**  
+This two-turn NGL-only scenario tests whether Olit can configure NGL Viewer's declarative settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`) on `3PY4.pdb` (bovine lactoperoxidase in complex with paracetamol) and update a saved visualization in place (`count: 1`) without dropping earlier settings.
+
+**Scenario Prompts:**
+- **Turn 1 (Cartoon + Secondary Structure):** Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a black background, at `high` quality with spin disabled (`false`), and save it.
+- **Turn 2 (Assembly + Surface + Spin On):** Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with numeric `opacity` `1`, and turn spin on (`true`) while keeping the black background and high quality.
+
+**Observed Results:**  
+On `usegalaxy.eu` (`galaxy-ai`), Turn 1 succeeded cleanly: Olit saved the NGL visualization ([1a2965a9](https://usegalaxy.eu/visualizations/display?visualization=ngl&visualization_id=1a2965a99a451dc1)) with `mode: "cartoon"`, `colorscheme: "sstruc"`, `backcolor: "black"`, `quality: "high"`, and `spin: "false"` (Figure 4.10), and updated the Notebook ([notebook-9fff4855](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b)). In Turn 2, however, the agent first called `get_visualization` to inspect the existing config, and Galaxy returned NGL's stored float defaults (`"radius": "0.05"` and `"opacity": "1"`) as **strings**. When the model copied those fields into `save_visualization`, Olit's schema validator rejected `"radius": "0.05"` (`Refused: "radius" stores number: Invalid input: expected number, received string`), and `galaxy-ai` repeated the identical call over 50 times until the `480s` timeout. This exposed a concrete round-trip mismatch between Galaxy's stored string-serialized floats (`get_visualization`) and Olit's strict numeric validation (`save_visualization`), compounded by the model's inability to coerce the echoed string to a number.
+
+![Scenario 7: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_3py4.png)  
+*Figure 4.10: Saved NGL Viewer rendering of `3PY4.pdb` (bovine lactoperoxidase with bound ligands) in `cartoon` mode on a black background at `high` quality (`viz-ngl-protein-styling`, Turn 1).*
+
+---
+
 ### 4.5 Failure Mode Taxonomy and Limitations
 
-Running these scenarios on a live Galaxy server highlighted six common issues and limits:
+Running these scenarios on a live Galaxy server highlighted eight common issues and limits:
 - **Dots in Column Names (`p.adjust`):** Column names with dots (common in R outputs like `clusterProfiler` and `DESeq2`) are treated by Vega-Lite as nested JSON paths (`datum["p"]["adjust"]`), turning numbers into `NaN` and hiding all data points unless renamed first.
 - **Missing Numeric Types in Chart Specs:** If the agent leaves out `"type": "quantitative"` on a calculated field (such as `-log10(padj)`), Vega-Lite treats it as a category list, which breaks continuous color gradients.
 - **Plugin Grouping Limits:** Built-in Galaxy plugins like `plotly` use 1-based column numbers and fixed per-track colors, and `plotly_box` does not support grouping by an `x` category, so multi-group statistical charts must fall back to Vega-Lite.
 - **Single-Table and Format Limits in `vega_dataset`:** When we first tried to map city disease rates in Vega-Lite using a TopoJSON basemap (like Vega's map examples), `vega_dataset` rejected both inline data and secondary `transform.from.data` lookups, as well as non-tabular files like TopoJSON. Because `vega_dataset` is built around a single `tabular`, `csv`, or `tsv` Galaxy dataset, multi-file or map-overlay charts must use a dedicated Galaxy plugin instead (such as `kepler` in Scenario 5).
 - **Structured Charts vs. Free-Form Python Plotting:** Olit restricts visualization output to two structured pathways: Galaxy Charts plugins and Vega-Lite specs. It does not expose free-form Python plotting, which keeps charts consistent and tied to Galaxy datasets but limits custom multi-layer or unsupported plot types.
+- **Plugin XML vs. Runtime Renderer Mismatches (`igv.xml` `cnv`):** Galaxy visualization XML declarations can advertise option values that the underlying client library does not support—for example, `igv.xml` offers `type="cnv"`, which `igv.js` rejects at runtime (`Could not determine track type for file`), requiring `type="auto"` for `bedgraph` tracks.
+- **Schema-Validation Retry Loops & Galaxy String-Float Round-Trip (`radius` / `opacity`):** Galaxy stores and returns NGL float defaults (such as `"radius": "0.05"` and `"opacity": "1"`) as strings via `get_visualization`, whereas Olit's `save_visualization` validator enforces numeric JSON Schema types (`expected number, received string`). When an LLM echoes those fetched defaults back unchanged, it receives a type error and can get trapped repeating the exact same call until timeout (`480s` in Scenario 7) rather than coercing `"0.05"` to `0.05`.
 - **Agent Mistakes vs. Server Delays:** It is important to separate model mistakes (like wrong column names, which the agent can fix from error messages) from browser memory limits on large files and remote Galaxy queue delays (which can take several minutes during busy periods on `usegalaxy.eu`).
 
 ---
