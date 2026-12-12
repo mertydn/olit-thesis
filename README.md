@@ -1,4 +1,4 @@
-# Evaluating Visual Analytics in Olit: A Browser-Native AI Agent for Galaxy
+# AI-assisted Scientific Visualization in Galaxy
 
 **Master's Thesis Draft**  
 **Author:** Ali Mert Aydın  
