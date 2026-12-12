@@ -486,7 +486,7 @@ We test how the agent uses Pyodide to clean messy tables, join external lookup f
 
 ### 4.4 Selected Scenario Case Studies
 
-The sections below walk through seven concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting artifacts.
+The sections below walk through seven concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting artifacts. New scenarios will be added here in the same way as the evaluation grows.
 
 #### 4.4.1 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)
 
