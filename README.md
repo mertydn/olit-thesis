@@ -11,11 +11,11 @@
 
 Galaxy is widely used to analyze large volumes of biological data. Despite the wide range of tools available through its community, using these resources can be challenging for biologists without a computational background. Combining tools into multi-step workflows, selecting appropriate parameters and resolving errors often requires experience with bioinformatics and programming. Large Language Models (LLMs) offer a possible way to make these tasks more accessible. However, many existing AI agents operate on remote servers and rely on system-level access, such as root privileges and shell environments. This raises practical concerns about computational costs, container management, and the handling of sensitive data.
 
-Within the Galaxy ecosystem, Orbit was developed as an AI co-scientist that operates as a server-side agent. Unlike Orbit, this thesis presents Olit, an AI co-scientist that runs entirely within the user's web browser and integrates directly into the Galaxy web interface. By operating client-side, Olit makes use of the user's existing Galaxy session without requiring dedicated server infrastructure, keeping API credentials and execution locally in the browser.
+Within the Galaxy ecosystem, **Orbit** and **Orbit Lite (Olit)** form two sides of a single Galaxy AI concept, sharing modular skills and visualization agent tools. **Orbit** operates as a desktop and CLI runtime on Linux, while **Olit** provides the browser-native counterpart—inspired by **JupyterLite AI**—running directly inside the Galaxy web interface with zero installation, in-browser Python and Galaxy itself acting as the underlying operating system.
 
-Olit is designed to keep users involved in the analysis process. It follows a Plan First, Run Second approach: before any jobs are submitted to Galaxy, the agent proposes a workflow and its associated parameters, which the user can review and approve. An on-demand Skills Router provides the agent with domain-specific procedural guidance—specifically for declarative visualization (Vega-Lite) and platform-native charting (Galaxy Charts).
+Both runtimes keep researchers in the loop through a *Plan First, Run Second* workflow and an on-demand Skills Router that guides declarative charting (`vega_dataset`) and Galaxy's native visualization plugins (`save_visualization`).
 
-The primary contribution of this thesis is an empirical evaluation of Olit's interactive visual analytics capabilities and client-side data preparation. By extending Galaxy's evaluation framework with targeted scenario benchmarks, this work quantifies how reliably a browser-native agent maps complex biological datasets to visualization schemas, identifies failure modes, evaluates self-correction routines, and describes the practical boundaries of client-side scientific AI.
+The primary contribution of this thesis is an empirical evaluation of AI-assisted visualization agent tools and in-browser data preparation in Galaxy. By extending Galaxy's evaluation harness with targeted multi-turn scenario benchmarks, this work quantifies how reliably visualization tools map complex biological datasets to Vega-Lite and Galaxy Charts schemas, identifies failure modes, evaluates self-correction routines, and establishes practical design boundaries for unified Galaxy AI visualization workflows.
 
 ---
 
@@ -47,6 +47,7 @@ The primary contribution of this thesis is an empirical evaluation of Olit's int
   - [4.3 In-Browser Data Preparation and Repair via Pyodide](#43-in-browser-data-preparation-and-repair-via-pyodide)
   - [4.4 Selected Scenario Case Studies](#44-selected-scenario-case-studies)
   - [4.5 Failure Mode Taxonomy and Limitations](#45-failure-mode-taxonomy-and-limitations)
+  - [4.6 Cross-Agent Comparison on Identical Data and Prompt](#46-cross-agent-comparison-on-identical-data-and-prompt)
 - [Bibliography](#bibliography)
 
 ---
@@ -90,13 +91,13 @@ Throughout this thesis, Orbit Lite is referred to as **Olit**. Olit operates thr
 
 ### 1.4 Problem Statement and Research Objectives
 
-This thesis argues that an autonomous AI agent can be built to run entirely within a user's web browser to manage complex bioinformatics workflows.
+This thesis investigates how unified visualization agent tools—deployed across Galaxy's CLI runtime (Orbit) and its browser-native counterpart (Olit)—can reliably prepare and visualize scientific data in Galaxy.
 
 Driven by this premise, the primary research question is:
 
-> *"How reliably can a browser-native AI agent prepare and visualize scientific data using Galaxy, and what practical limitations and architectural improvements emerge from a systematic evaluation?"*
+> *"How reliably can AI visualization agent tools—combining declarative client-side charting, Galaxy visualization plugins, and in-browser data preparation—analyze and visualize scientific datasets in Galaxy, and what failure modes and design boundaries emerge from systematic evaluation?"*
 
-To answer this research question, the study is structured across three core investigative phases. First, we explore the client-side Web Worker runtime and in-browser Python execution, examining how the agent can inherit the user's existing session authentication and interact directly with the Galaxy REST API without requiring dedicated backend containers. Second, we evaluate how effectively the agent maps complex dataset columns to declarative visualization schemas (`galaxy-charts`), systematically identifying canonical failure modes and formulating automated self-correction routines. Finally, we assess the agent's ability to use local Python execution to reshape tabular data to meet user-defined output criteria and calculate basic scientific metrics directly in the browser, avoiding the clutter of trivial data-wrangling jobs in the user's main Galaxy history.
+To answer this research question, the study is structured across three core investigative phases. First, we examine the shared agent architecture and browser-native execution model, where Olit—building on the browser-based paradigm pioneered by JupyterLite AI—uses the user's existing Galaxy session as its operating system and executes lightweight Python  locally with zero installation. Second, we evaluate how effectively the visualization agent tools map complex dataset columns to declarative Vega-Lite specifications (`vega_dataset`) and Galaxy plugin schemas (`save_visualization`), systematically identifying canonical failure modes and self-correction behaviors. Finally, we assess how in-browser Python preprocessing reshapes messy scientific tables and calculates summary metrics prior to charting without cluttering the user's Galaxy history with trivial wrangling jobs.
 
 To address these research questions, the thesis sets out four primary technical and evaluative objectives:
 
@@ -109,10 +110,9 @@ To address these research questions, the thesis sets out four primary technical 
 
 The primary contributions of this thesis are as follows:
 
-- **Browser-Native Agent Architecture:** We analyze the design of Olit, showing how an autonomous AI co-scientist can operate directly inside client-side Web Workers without server-side compute containers.
-- **System vs. Platform-Bound Agent Comparison:** We compare the trade-offs between system-level agents (Orbit) and browser-based agents (Olit), identifying the security and accessibility advantages of running within a browser sandbox.
-- **Evaluation of Skill-Based Visual Analytics:** We test how effectively the agent uses modular skills to generate interactive Vega-Lite charts, persist Galaxy Charts visualizations, and perform in-browser data preparation.
-- **Scenario-Based Evaluation Framework:** We design and implement realistic, multi-turn evaluation scenarios to benchmark the agent on live Galaxy infrastructure.
+- **Galaxy AI Runtimes:** We present Orbit (desktop/CLI on Linux) and Orbit Lite / Olit (zero-installation browser runtime using Galaxy as the operating system and Pyodide) as two complementary sides of one Galaxy AI system sharing common visualization tools and skills.
+- **Visualization Agent Tools & Skill-Based Visual Analytics:** We evaluate how effectively agent tools (`vega_dataset` and `save_visualization`) and modular skills generate interactive Vega-Lite charts, persist Galaxy Charts visualizations (Plotly, Kepler.gl, IGV, NGL), and perform in-browser data preparation.
+- **Scenario-Based Evaluation Framework:** We design and implement realistic, multi-turn evaluation scenarios in Galaxy's `agents` harness to benchmark visualization tool reliability, error recovery, and limitations on live Galaxy infrastructure (`usegalaxy.eu`).
 
 ### 1.6 Thesis Organization
 
@@ -175,13 +175,14 @@ Despite these advances, existing scientific agents typically operate as disconne
 
 The integration of artificial intelligence into the Galaxy ecosystem has evolved across multiple architectural paradigms, characterized by a fundamental question: *Where does the AI agent live, and who owns its execution environment?*
 
-#### 2.3.1 Deployment Paradigms: Inside, Outside, and Within the Browser
+#### 2.3.1 Deployment Model: Orbit, Orbit Lite, and Browser-Native Inspiration
 
-AI capabilities in Galaxy have progressed across three distinct deployment domains:
+Within the unified **Galaxy AI** ecosystem, agent execution spans two complementary deployment environments:
 
-1. **Inside Galaxy (Core and Server-Side):** Early initiatives such as **ChatGXY** (January 2026) established the first server-side conversational assistant integrated into Galaxy core. The Galaxy server owns the agent runtime and provisions an LLM proxy API to broker requests to foundation model providers. While centrally managed, server-side agents cannot easily perform multi-turn interactive state manipulation without imposing significant compute burdens on the shared web server.
-2. **Outside Galaxy (System-Level and VM Hosts):** To provide unrestricted computational agency, the **Orbit** project (May 2026) introduced a host-owned agent model. In this model, an external Linux workstation or dedicated cloud virtual machine owns the agent. While offering maximal power through an unrestricted Bash terminal, it requires heavy infrastructure provisioning, per-user container sandboxing, and manual API key configuration.
-3. **The Browser as the Agent Host (Client-Side Plugins):** The browser-resident paradigm originated with **JupyterLite AI** (May 2025), which introduced WebAssembly-based Python into Galaxy visualization plugins. This was followed by **Vintent** and **Polaris** (December 2025 – January 2026), demonstrating that client-side JavaScript applications could query Galaxy's API catalog and execute Pyodide scratchpads. Building on these efforts, **Orbit Lite (Olit)** (October 2026) brings Orbit's user interface and skill system directly into the browser as a zero-installation visualization plugin.
+1. **Orbit (Desktop and CLI Runtime):** Orbit runs as a desktop and command-line application using Linux as its operating system. It provides direct access to a local shell, system Python/Conda environments, and CI-friendly automation when researchers or developers work on a host machine.
+2. **Orbit Lite / Olit (Browser Runtime):** **Olit** is the browser-native counterpart to Orbit, delivered directly as a Galaxy visualization plugin. Instead of requiring local installation or backend containers, Olit runs inside the user's browser tab, uses **Galaxy itself as its operating system**, and executes lightweight Python locally via **Pyodide**.
+
+The browser-native design of Orbit Lite draws directly from **JupyterLite AI** (and **Jupyternaut** in the Jupyter ecosystem), which demonstrated that an AI assistant and a WebAssembly-backed Python runtime can live entirely inside the browser alongside interactive notebooks. Credit goes to JupyterLite AI as the prime example that inspired the Orbit Lite (Olit) architecture—bringing zero-installation, browser-resident AI assistance directly into Galaxy.
 
 #### 2.3.2 The Five Pillars of "Browser Owns the Agent"
 
@@ -193,9 +194,9 @@ Olit's architecture is rooted in the deliberate decision to place agent ownershi
 4. **Galaxy as the Operating System:** Rather than managing a conventional POSIX filesystem, Olit treats Galaxy itself as the underlying operating system. Galaxy manages datasets, access control, persistent research artifacts, cluster job scheduling, and cryptographic provenance, allowing the client-side agent to remain lean and stateless.
 5. **Zero-Installation Access:** Researchers often face administrative hurdles when installing local software or setting up command-line API tokens. As a standard Galaxy visualization plugin, Olit requires zero installation, launching instantaneously from any browser window on any device.
 
-### 2.4 System-Level vs. Platform-Bound AI Architectures: Orbit vs. Olit
+### 2.4 Two Sides of Galaxy AI: Shared Core and Runtime Differences
 
-The central design consideration for integrating AI into Galaxy is the execution boundary of the agent runtime. Within the Galaxy ecosystem, this divide is represented by **Orbit** and **Olit**.
+Rather than competing architectures, **Orbit** and **Orbit Lite (Olit)** are two sides of the same Galaxy AI coin. Both share the same conversational UI, the same modular Skills architecture, the same `@galaxyproject/galaxy-ops` operational layer, and the same visualization agent tools (`vega_dataset` and `save_visualization`). Because these visualization tools and skills are designed uniformly across both runtimes, workflows and evaluation scenarios developed for one apply directly to the other.
 
 **Table 2.1:** Architectural Comparison of Orbit and Olit
 
@@ -485,7 +486,7 @@ We test how the agent uses Pyodide to clean messy tables, join external lookup f
 
 ### 4.4 Selected Scenario Case Studies
 
-The sections below walk through seven concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting artifacts. New scenarios will be added here in the same way as the evaluation grows.
+The sections below walk through seven concrete scenarios. For each one, we describe the goal, the prompts given to the agent, what happened during the run, and the resulting artifacts.
 
 #### 4.4.1 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)
 
@@ -628,6 +629,37 @@ Running these scenarios on a live Galaxy server highlighted eight common issues 
 - **Plugin XML vs. Runtime Renderer Mismatches (`igv.xml` `cnv`):** Galaxy visualization XML declarations can advertise option values that the underlying client library does not support—for example, `igv.xml` offers `type="cnv"`, which `igv.js` rejects at runtime (`Could not determine track type for file`), requiring `type="auto"` for `bedgraph` tracks.
 - **Schema-Validation Retry Loops & Galaxy String-Float Round-Trip (`radius` / `opacity`):** Galaxy stores and returns NGL float defaults (such as `"radius": "0.05"` and `"opacity": "1"`) as strings via `get_visualization`, whereas Olit's `save_visualization` validator enforces numeric JSON Schema types (`expected number, received string`). When an LLM echoes those fetched defaults back unchanged, it receives a type error and can get trapped repeating the exact same call until timeout (`480s` in Scenario 7) rather than coercing `"0.05"` to `0.05`.
 - **Agent Mistakes vs. Server Delays:** It is important to separate model mistakes (like wrong column names, which the agent can fix from error messages) from browser memory limits on large files and remote Galaxy queue delays (which can take several minutes during busy periods on `usegalaxy.eu`).
+
+---
+
+### 4.6 Cross-Agent Comparison on Identical Data and Prompt
+
+To compare how different browser-resident AI assistants inside Galaxy handle the exact same data-enrichment and visualization request, we evaluate **JupyterLite AI (Jupyternaut)**, **Vintent**, and **Olit** on the identical task using `2019.csv` (World Happiness 2019) and `all.csv` (ISO-3166 country-to-region mapping) with the exact same prompt:
+
+> *"Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title."*
+
+#### 4.6.1 JupyterLite AI (Jupyternaut)
+
+Running inside Galaxy's JupyterLite visualization with a `Python (Pyodide)` kernel, Jupyternaut decomposes the request into notebook tool calls (`create_notebook`, `add_cell`, and `run_cell`) to build `country_health_analysis.ipynb`. It loads `2019.csv` and `all.csv`, resolves the country-name mismatches, verifies 100% region coverage, and renders a static Matplotlib scatter plot (`Healthy Life Expectancy vs GDP per Capita (2019)`) colored by `Region` (`Europe`, `Oceania`, `Americas`, `Asia`, `Africa`) with a legend and axis labels (Figure 4.11).
+
+![JupyterLite AI (Jupyternaut) World Happiness Scatter Plot](figures/comparison_jupyterlite_ai.png)  
+*Figure 4.11: JupyterLite AI (`JNAUT`) running on a `Python (Pyodide)` kernel inside `usegalaxy.eu`, executing the unified prompt in `country_health_analysis.ipynb` and producing a static `Region`-colored scatter plot.*
+
+#### 4.6.2 Vintent
+
+Launched as a single-dataset Galaxy `Charts UI` visualization on `2019.csv`, **Vintent** (*Intent driven Charts*) cannot access a second history dataset (`all.csv`) or perform an in-browser Python merge. Unable to resolve the `region` column, it falls back to coloring every point by `Country or region` (producing a truncated legend with `... 127 entries` instead of 5 regions) and renders a generic subtitle (`"Visualizing Scatter Plot."`) without a custom title (Figure 4.12).
+
+![Vintent World Happiness Scatter Plot](figures/comparison_vintent.png)  
+*Figure 4.12: Vintent inside `usegalaxy.eu` given the identical prompt on `2019.csv`: because it cannot load or merge `all.csv`, it colors by `Country or region` (`... 127 entries`) rather than regions.*
+
+#### 4.6.3 Olit
+
+Running inside Galaxy as a visualization plugin, **Olit** downloads both `2019.csv` and `all.csv` from the history (`download_dataset`), executes iterative in-browser Python steps (`run_python` via Pyodide) to inspect unmatched countries and achieve 100% `region` coverage, uploads the enriched table back to Galaxy, and renders an interactive Vega-Lite scatter plot (`Healthy Life Expectancy vs GDP per Capita by Region (2019)`) colored across all five regions (`Africa`, `Americas`, `Asia`, `Europe`, `Oceania`) directly in its Artifact Pane (Figure 4.13).
+
+![Olit World Happiness Scatter Plot](figures/comparison_olit.png)  
+*Figure 4.13: Olit inside `usegalaxy.eu` given the identical prompt, downloading both history datasets, resolving all region mismatches in Pyodide, and rendering an interactive Vega-Lite scatter plot across all five regions.*
+
+**Summary of Comparison:** While **Vintent** is restricted to single-dataset charting without cross-file Python merging, both **JupyterLite AI** and **Olit** successfully complete the multi-file enrichment and 5-region visualization; **JupyterLite AI** produces a static notebook figure inside a code-cell workflow, whereas **Olit** keeps the workflow inside Galaxy's history model and outputs an interactive, dataset-backed Vega-Lite chart.
 
 ---
 
