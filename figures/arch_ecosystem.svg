@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #64748b; }
+      .layer-label { font-size: 12px; font-weight: 700; letter-spacing: 0.4px; fill: #475569; text-transform: uppercase; }
+      .card-title { font-size: 13.5px; font-weight: 700; }
+      .card-sub { font-size: 11.5px; }
+      .edge-text { font-size: 11px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#ffffff" rx="10"/>
+
+  <!-- Header -->
+  <text x="600" y="36" text-anchor="middle" class="title">Galaxy AI Ecosystem Architecture</text>
+  <text x="600" y="57" text-anchor="middle" class="subtitle">Layered view of Galaxy, shared operations, Orbit's agent core across Linux &amp; browser runtimes, skills, and evaluation</text>
+
+  <!-- ==================== LAYER 1: GALAXY & VISUALIZATION FRAMEWORK ==================== -->
+  <rect x="44" y="78" width="1112" height="106" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="100" class="layer-label">1. Galaxy &amp; Visualization Framework</text>
+
+  <!-- Galaxy Server -->
+  <rect x="64" y="112" width="310" height="58" rx="8" fill="#163354"/>
+  <text x="219" y="137" text-anchor="middle" class="card-title" fill="#ffffff">Galaxy Server (REST API)</text>
+  <text x="219" y="156" text-anchor="middle" class="card-sub" fill="#cbd5e1">Histories · Datasets · Tools · Workflows</text>
+
+  <!-- Arrow -> -->
+  <line x1="374" y1="141" x2="438" y2="141" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="448,141 436,136 436,146" fill="#64748b"/>
+
+  <!-- Galaxy Visualizations -->
+  <rect x="448" y="112" width="304" height="58" rx="8" fill="#285882"/>
+  <text x="600" y="137" text-anchor="middle" class="card-title" fill="#ffffff">Galaxy Visualizations</text>
+  <text x="600" y="156" text-anchor="middle" class="card-sub" fill="#e2e8f0">galaxy-charts Plugin Framework</text>
+
+  <!-- Arrow -> -->
+  <line x1="752" y1="141" x2="816" y2="141" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="826,141 814,136 814,146" fill="#64748b"/>
+
+  <!-- Display Plugins -->
+  <rect x="826" y="112" width="310" height="58" rx="8" fill="#285882"/>
+  <text x="981" y="137" text-anchor="middle" class="card-title" fill="#ffffff">Display Plugins</text>
+  <text x="981" y="156" text-anchor="middle" class="card-sub" fill="#e2e8f0">Plotly · Kepler.gl · IGV · NGL</text>
+
+  <!-- ==================== LAYER 2: OPERATIONS (LEFT) & VIZ TOOLS (RIGHT) ==================== -->
+  <!-- 2. Shared Operation Engine & MCP (Left) -->
+  <rect x="44" y="232" width="490" height="110" rx="12" fill="#f1f7fb" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="64" y="254" class="layer-label" fill="#1e3a5f">2. Shared Operation Engine &amp; MCP</text>
+
+  <rect x="64" y="268" width="170" height="58" rx="8" fill="#ffffff" stroke="#468fb3" stroke-width="1.6"/>
+  <text x="149" y="293" text-anchor="middle" class="card-title" fill="#163354">galaxy-mcp</text>
+  <text x="149" y="311" text-anchor="middle" class="card-sub" fill="#475569">MCP adapter</text>
+
+  <!-- Dashed arrow galaxy-mcp -> galaxy-ops -->
+  <line x1="234" y1="297" x2="294" y2="297" stroke="#468fb3" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polygon points="304,297 292,292 292,302" fill="#468fb3"/>
+  <text x="269" y="289" text-anchor="middle" class="edge-text">wraps</text>
+
+  <rect x="304" y="268" width="210" height="58" rx="8" fill="#285882"/>
+  <text x="409" y="293" text-anchor="middle" class="card-title" fill="#ffffff">@galaxyproject/galaxy-ops</text>
+  <text x="409" y="311" text-anchor="middle" class="card-sub" fill="#dbeafe">Typed Galaxy REST operations</text>
+
+  <!-- Arrow: galaxy-ops -> Galaxy Server (clean vertical in left gutter) -->
+  <path d="M 350,268 L 350,210 L 219,210 L 219,180" fill="none" stroke="#1e3a5f" stroke-width="1.8"/>
+  <polygon points="219,170 214,182 224,182" fill="#1e3a5f"/>
+  <rect x="228" y="201" width="110" height="17" rx="4" fill="#ffffff"/>
+  <text x="283" y="213" text-anchor="middle" class="edge-text">Direct REST Calls</text>
+
+  <!-- 5. Visualization Agent Tools (Right) -->
+  <rect x="666" y="232" width="490" height="110" rx="12" fill="#f1f7fb" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="686" y="254" class="layer-label" fill="#1e3a5f">5. Visualization Agent Tools</text>
+
+  <rect x="686" y="268" width="210" height="58" rx="8" fill="#468fb3"/>
+  <text x="791" y="293" text-anchor="middle" class="card-title" fill="#ffffff">vega_dataset</text>
+  <text x="791" y="311" text-anchor="middle" class="card-sub" fill="#e0f2fe">Client-side Vega-Lite</text>
+
+  <rect x="926" y="268" width="210" height="58" rx="8" fill="#285882"/>
+  <text x="1031" y="293" text-anchor="middle" class="card-title" fill="#ffffff">save_visualization</text>
+  <text x="1031" y="311" text-anchor="middle" class="card-sub" fill="#dbeafe">Plugin schema validation</text>
+
+  <!-- Arrow: save_visualization -> Display Plugins (straight vertical!) -->
+  <line x1="1031" y1="268" x2="1031" y2="180" stroke="#1e3a5f" stroke-width="1.8"/>
+  <polygon points="1031,170 1026,182 1036,182" fill="#1e3a5f"/>
+  <rect x="978" y="201" width="106" height="17" rx="4" fill="#ffffff"/>
+  <text x="1031" y="213" text-anchor="middle" class="edge-text">Saves to plugins</text>
+
+  <!-- Dashed arrow: vega_dataset -> Galaxy Server (clean horizontal corridor y=194) -->
+  <path d="M 791,268 L 791,196 L 310,196 L 310,180" fill="none" stroke="#468fb3" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <polygon points="310,170 305,182 315,182" fill="#468fb3"/>
+  <rect x="708" y="187" width="90" height="16" rx="4" fill="#ffffff"/>
+  <text x="753" y="199" text-anchor="middle" class="edge-text">Reads dataset</text>
+
+  <!-- ==================== LAYER 3: SHARED ORBIT AGENT & RUNTIMES ==================== -->
+  <rect x="140" y="390" width="920" height="184" rx="12" fill="#eef6f6" stroke="#2d7a78" stroke-width="1.8"/>
+  <text x="160" y="413" class="layer-label" fill="#164e63">3. Shared Orbit Agent &amp; Runtime Environments</text>
+
+  <!-- Orbit Core (Cleanly positioned so right-side arrows to Olit Runtime never cross it) -->
+  <rect x="260" y="424" width="500" height="46" rx="8" fill="#163354"/>
+  <text x="510" y="445" text-anchor="middle" class="card-title" fill="#ffffff">Orbit Agent Core &amp; Chat UI (Shared)</text>
+  <text x="510" y="462" text-anchor="middle" class="card-sub" fill="#cbd5e1">Same agent implementation, prompts, tool loop &amp; conversational UI</text>
+
+  <!-- Orbit Runtime (Linux) -->
+  <rect x="180" y="494" width="380" height="62" rx="8" fill="#2d7a78"/>
+  <text x="370" y="520" text-anchor="middle" class="card-title" fill="#ffffff">Orbit Runtime (Linux)</text>
+  <text x="370" y="539" text-anchor="middle" class="card-sub" fill="#e6fffa">Node.js · Local Shell &amp; CI · Galaxy API Key Auth</text>
+
+  <!-- Olit Runtime (Browser) -->
+  <rect x="640" y="494" width="380" height="62" rx="8" fill="#2d7a78"/>
+  <text x="830" y="520" text-anchor="middle" class="card-title" fill="#ffffff">Olit Runtime (Browser Plugin)</text>
+  <text x="830" y="539" text-anchor="middle" class="card-sub" fill="#e6fffa">Web Worker · Pyodide · Artifact Pane · Cookie Auth</text>
+
+  <!-- Runs in arrows -->
+  <line x1="390" y1="470" x2="390" y2="484" stroke="#164e63" stroke-width="1.8"/>
+  <polygon points="390,494 385,482 395,482" fill="#164e63"/>
+  <line x1="690" y1="470" x2="690" y2="484" stroke="#164e63" stroke-width="1.8"/>
+  <polygon points="690,494 685,482 695,482" fill="#164e63"/>
+  <text x="540" y="486" text-anchor="middle" class="edge-text" fill="#164e63">Runs in</text>
+
+  <!-- Arrows Layer 3 -> Layer 2 -->
+  <!-- Orbit & Olit -> galaxy-ops (In-process) -->
+  <path d="M 409,424 L 409,336" fill="none" stroke="#1e3a5f" stroke-width="1.8"/>
+  <polygon points="409,326 404,338 414,338" fill="#1e3a5f"/>
+  <rect x="336" y="358" width="146" height="18" rx="4" fill="#ffffff"/>
+  <text x="409" y="371" text-anchor="middle" class="edge-text">In-process (Orbit &amp; Olit)</text>
+
+  <!-- Olit Runtime -> Visualization Agent Tools (straight UP on the right, zero crossings!) -->
+  <path d="M 910,494 L 910,352" fill="none" stroke="#1e3a5f" stroke-width="1.8"/>
+  <polygon points="910,342 905,354 915,354" fill="#1e3a5f"/>
+  <rect x="862" y="358" width="96" height="18" rx="4" fill="#ffffff"/>
+  <text x="910" y="371" text-anchor="middle" class="edge-text">Invokes tools</text>
+
+  <!-- Galaxy Visualizations -> Olit Runtime (drawn on top of Layer 3 background) -->
+  <path d="M 600,170 L 600,368 L 800,368 L 800,484" fill="none" stroke="#285882" stroke-width="1.8"/>
+  <polygon points="800,494 795,482 805,482" fill="#285882"/>
+  <rect x="542" y="274" width="116" height="20" rx="4" fill="#ffffff"/>
+  <text x="600" y="288" text-anchor="middle" class="edge-text">Delivered as Plugin</text>
+
+  <!-- ==================== LAYER 4: SKILLS (BOTTOM LEFT) & EVALS (BOTTOM RIGHT) ==================== -->
+  <!-- 4. Skills Ecosystem -->
+  <rect x="44" y="618" width="540" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="640" class="layer-label">4. Skills Ecosystem (Vendored &amp; Pinned)</text>
+
+  <rect x="64" y="654" width="242" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="185" y="679" text-anchor="middle" class="card-title" fill="#1e293b">galaxy-skills (Shared)</text>
+  <text x="185" y="697" text-anchor="middle" class="card-sub" fill="#64748b">Collections · UDTs · IWC</text>
+
+  <rect x="322" y="654" width="242" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="443" y="679" text-anchor="middle" class="card-title" fill="#1e293b">Browser / Viz Skills</text>
+  <text x="443" y="697" text-anchor="middle" class="card-sub" fill="#64748b">Galaxy Charts vs. Vega-Lite</text>
+
+  <!-- Arrow Skills -> Layer 3 (clean straight up!) -->
+  <line x1="340" y1="618" x2="340" y2="584" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="340,574 335,586 345,586" fill="#64748b"/>
+  <rect x="278" y="588" width="124" height="17" rx="4" fill="#ffffff"/>
+  <text x="340" y="600" text-anchor="middle" class="edge-text">On-demand routing</text>
+
+  <!-- 6. Evaluation Harness -->
+  <rect x="616" y="618" width="540" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="636" y="640" class="layer-label">6. Evaluation Harness</text>
+
+  <rect x="636" y="654" width="500" height="58" rx="8" fill="#334155"/>
+  <text x="886" y="679" text-anchor="middle" class="card-title" fill="#ffffff">Multi-Turn Evaluation Scenarios</text>
+  <text x="886" y="697" text-anchor="middle" class="card-sub" fill="#cbd5e1">Live usegalaxy.eu · automated checks on tools, charts &amp; notebooks</text>
+
+  <!-- Arrow Evals -> Olit Runtime (straight up!) -->
+  <line x1="830" y1="618" x2="830" y2="566" stroke="#334155" stroke-width="1.8"/>
+  <polygon points="830,556 825,568 835,568" fill="#334155"/>
+  <rect x="756" y="588" width="148" height="17" rx="4" fill="#ffffff"/>
+  <text x="830" y="600" text-anchor="middle" class="edge-text">Evaluates via Olit runtime</text>
+</svg>

@@ -1,0 +1,19 @@
+flowchart TD
+    subgraph Client["Olit Browser Runtime"]
+        UI["UI Shell: Orbit Chat UI + Olit Artifact Pane & Modals"]
+        Engine["Agent Engine: Orbit Core in pi-durable Web Worker"]
+        Pyodide["Pyodide Wasm"]
+        OPFS["OPFS SQLite"]
+        Skills["Skills Router"]
+
+        UI <-->|"Asynchronous Worker Messaging"| Engine
+        Engine --> Pyodide
+        Engine --> OPFS
+        Engine --> Skills
+    end
+
+    subgraph Server["Remote Galaxy Server Infrastructure"]
+        API["Galaxy API: Tools, Datasets, Workflows, Pages, Charts"]
+    end
+
+    Engine <-->|"Authenticated REST APIs using Session Cookies"| API

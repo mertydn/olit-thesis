@@ -1,0 +1,120 @@
+/* Reusable SVG diagram stylesheet for "AI-assisted Scientific Visualization in Galaxy"
+ * Matches: arch_ecosystem.svg, olit_browser_runtime.svg, viz_structure_spectrum.svg, session_lifecycle.svg
+ */
+
+:root {
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Core Palette (Navy / Slate Blue / Teal) */
+  --color-bg: #ffffff;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #cbd5e1;
+
+  --color-navy-900: #163354;   /* Primary core / anchor nodes (Galaxy Server, Orbit Core, Tier 1) */
+  --color-navy-800: #1e3a5f;   /* Primary arrows & headings */
+  --color-blue-700: #285882;   /* Secondary platform / tool nodes (Galaxy Visualizations, galaxy-ops, Tier 2) */
+  --color-blue-500: #468fb3;   /* Supporting / client-side nodes (vega_dataset, Pyodide, Tier 3) */
+  --color-sky-300:  #8cc2db;   /* Lightest tier fill (Tier 4) */
+  --color-teal-700: #2d7a78;   /* Active runtime / highlight nodes (Orbit & Olit runtimes, Yes branch) */
+  --color-teal-900: #164e63;   /* Runtime layer label & internal connectors */
+  --color-slate-700: #334155;  /* Evaluation / neutral dark nodes */
+
+  /* Container Surfaces & Borders */
+  --surface-neutral: #f8fafc;
+  --border-neutral:  #cbd5e1;
+  --surface-blue:    #f1f7fb;
+  --border-blue:     #93c5fd;
+  --surface-teal:    #eef6f6;
+  --border-teal:     #2d7a78;
+
+  /* Geometry */
+  --radius-canvas: 10px;
+  --radius-layer:  12px;
+  --radius-card:   8px;
+  --radius-pill:   4px;
+  --stroke-layer:  1.5px;
+  --stroke-edge:   1.8px;
+}
+
+/* Base SVG Typography */
+svg {
+  background: var(--color-bg);
+}
+
+svg text {
+  font-family: var(--font-sans);
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--color-text-primary);
+}
+
+.subtitle {
+  font-size: 13px;
+  fill: var(--color-text-muted);
+}
+
+.layer-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  fill: var(--color-text-secondary);
+}
+
+.card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.card-sub {
+  font-size: 11.5px;
+}
+
+.edge-text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-text-secondary);
+}
+
+/* Layer Containers */
+.layer-neutral {
+  fill: var(--surface-neutral);
+  stroke: var(--border-neutral);
+  stroke-width: var(--stroke-layer);
+  rx: 12;
+}
+
+.layer-blue {
+  fill: var(--surface-blue);
+  stroke: var(--border-blue);
+  stroke-width: var(--stroke-layer);
+  rx: 12;
+}
+
+.layer-teal {
+  fill: var(--surface-teal);
+  stroke: var(--border-teal);
+  stroke-width: 1.8px;
+  rx: 12;
+}
+
+/* Node Cards */
+.card-primary   { fill: var(--color-navy-900); rx: 8; }
+.card-secondary { fill: var(--color-blue-700); rx: 8; }
+.card-supporting{ fill: var(--color-blue-500); rx: 8; }
+.card-runtime   { fill: var(--color-teal-700); rx: 8; }
+.card-neutral   { fill: var(--color-slate-700); rx: 8; }
+.card-outline   { fill: #ffffff; stroke: var(--color-text-muted); stroke-width: 1.5px; rx: 8; }
+
+/* Connectors */
+.edge-solid  { fill: none; stroke: var(--color-navy-800); stroke-width: var(--stroke-edge); }
+.edge-dashed { fill: none; stroke: var(--color-blue-500); stroke-width: 1.6px; stroke-dasharray: 5, 3; }
+.edge-muted  { fill: none; stroke: var(--color-text-muted); stroke-width: var(--stroke-edge); }
+.edge-pill   { fill: #ffffff; rx: 4; }

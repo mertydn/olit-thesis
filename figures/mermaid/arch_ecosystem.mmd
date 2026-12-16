@@ -1,0 +1,43 @@
+flowchart TB
+    subgraph GalaxyCore["1. Galaxy & Visualization Framework"]
+        Galaxy["Galaxy Server (REST API)"]
+        Charts["Galaxy Visualizations"]
+        Plugins["Display Plugins (Plotly, Kepler, IGV, NGL)"]
+        Galaxy --> Charts --> Plugins
+    end
+
+    subgraph Operations["2. Shared Operation Engine & MCP"]
+        MCP["galaxy-mcp"]
+        Ops["@galaxyproject/galaxy-ops"]
+        MCP -.->|"Wraps operations"| Ops
+        Ops -->|"Direct REST Calls"| Galaxy
+    end
+
+    subgraph Agents["3. Shared Orbit Agent & Runtime Environments"]
+        OrbitCore["Orbit Agent Core & Chat UI (Shared)"]
+        OrbitHost["Orbit Runtime (Linux)"]
+        OlitBrowser["Olit Runtime (Browser Plugin + Pyodide / Artifact Pane)"]
+        OrbitCore -->|"Runs in"| OrbitHost & OlitBrowser
+        Charts -->|"Delivered as Plugin"| OlitBrowser
+        OrbitCore & OlitBrowser -->|"In-process"| Ops
+    end
+
+    subgraph Skills["4. Skills Ecosystem"]
+        GSkills["galaxy-skills (Shared)"]
+        OSkills["Browser / Visualization Skills"]
+        GSkills -->|"On-demand routing"| OrbitCore
+        OSkills -->|"On-demand routing"| OlitBrowser
+    end
+
+    subgraph VizTools["5. Visualization Agent Tools"]
+        SaveViz["save_visualization"]
+        Vega["vega_dataset"]
+        OlitBrowser --> SaveViz & Vega
+        SaveViz --> Plugins
+        Vega -->|"Reads dataset"| Galaxy
+    end
+
+    subgraph Evals["6. Evaluation Harness"]
+        Scenarios["Evaluation Scenarios"]
+        Scenarios -->|"Evaluates via Olit runtime"| OlitBrowser
+    end

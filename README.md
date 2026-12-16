@@ -40,14 +40,17 @@ The primary contribution of this thesis is an empirical evaluation of these visu
   - [3.2 Human-in-the-Loop Governance](#32-human-in-the-loop-governance)
   - [3.3 The Dynamic Skills Knowledge Architecture](#33-the-dynamic-skills-knowledge-architecture)
   - [3.4 Interactive Visual Analytics: Galaxy Charts and Vega-Lite](#34-interactive-visual-analytics-galaxy-charts-and-vega-lite)
-  - [3.5 Session Resumability and State Persistence](#35-session-resumability-and-state-persistence)
+  - [3.5 The Visualization Structure Spectrum](#35-the-visualization-structure-spectrum)
+  - [3.6 Session Resumability and State Persistence](#36-session-resumability-and-state-persistence)
 - [Chapter 4: Systematic Evaluation and Empirical Analysis](#chapter-4-systematic-evaluation-and-empirical-analysis)
   - [4.1 Evaluation Methodology and Scenario Design](#41-evaluation-methodology-and-scenario-design)
   - [4.2 Benchmarking Visual Analytics Skills](#42-benchmarking-visual-analytics-skills)
   - [4.3 In-Browser Data Preparation and Repair via Pyodide](#43-in-browser-data-preparation-and-repair-via-pyodide)
   - [4.4 Selected Scenario Case Studies](#44-selected-scenario-case-studies)
-  - [4.5 Failure Mode Taxonomy and Limitations](#45-failure-mode-taxonomy-and-limitations)
-  - [4.6 Cross-Agent Comparison on Identical Data and Prompt](#46-cross-agent-comparison-on-identical-data-and-prompt)
+  - [4.5 Evidence That the Dual-Pathway Mechanism Works](#45-evidence-that-the-dual-pathway-mechanism-works)
+  - [4.6 Intentional Design Decisions](#46-intentional-design-decisions)
+  - [4.7 Failure Mode Taxonomy and Limitations](#47-failure-mode-taxonomy-and-limitations)
+  - [4.8 Cross-Agent Comparison on Identical Data and Prompt](#48-cross-agent-comparison-on-identical-data-and-prompt)
 - [Bibliography](#bibliography)
 
 ---
@@ -264,51 +267,7 @@ Biological datasets frequently contain uncurated user annotations, FASTA headers
 
 Galaxy AI centers on a single agent—**Orbit**—running either on Linux (**Orbit**) or inside the user's browser within Galaxy (**Olit**). Figure 3.1 outlines this macro-level topology, separating shared components (Galaxy core, `@galaxyproject/galaxy-ops`, Orbit's agent core, shared skills, and visualization tools) from runtime-specific environments and the evaluation harness.
 
-```mermaid
-flowchart TB
-    subgraph GalaxyCore["1. Galaxy & Visualization Framework"]
-        Galaxy["Galaxy Server (REST API)"]
-        Charts["Galaxy Visualizations"]
-        Plugins["Display Plugins (Plotly, Kepler, IGV, NGL)"]
-        Galaxy --> Charts --> Plugins
-    end
-
-    subgraph Operations["2. Shared Operation Engine & MCP"]
-        MCP["galaxy-mcp"]
-        Ops["@galaxyproject/galaxy-ops"]
-        MCP -.->|"Wraps operations"| Ops
-        Ops -->|"Direct REST Calls"| Galaxy
-    end
-
-    subgraph Agents["3. Shared Orbit Agent & Runtime Environments"]
-        OrbitCore["Orbit Agent Core & Chat UI (Shared)"]
-        OrbitHost["Orbit Runtime (Linux)"]
-        OlitBrowser["Olit Runtime (Browser Plugin + Pyodide / Artifact Pane)"]
-        OrbitCore -->|"Runs in"| OrbitHost & OlitBrowser
-        Charts -->|"Delivered as Plugin"| OlitBrowser
-        OrbitCore -->|"In-process"| Ops
-    end
-
-    subgraph Skills["4. Skills Ecosystem"]
-        GSkills["galaxy-skills (Shared)"]
-        OSkills["Browser / Visualization Skills"]
-        GSkills -->|"On-demand routing"| OrbitCore
-        OSkills -->|"On-demand routing"| OlitBrowser
-    end
-
-    subgraph VizTools["5. Visualization Agent Tools"]
-        SaveViz["save_visualization"]
-        Vega["vega_dataset"]
-        OlitBrowser --> SaveViz & Vega
-        SaveViz --> Plugins
-        Vega -->|"Reads dataset"| Galaxy
-    end
-
-    subgraph Evals["6. Evaluation Harness"]
-        Scenarios["Evaluation Scenarios"]
-        Scenarios -->|"Evaluates via Olit runtime"| OlitBrowser
-    end
-```
+![Galaxy AI Ecosystem Architecture](figures/arch_ecosystem.svg)
 
 *Figure 3.1: Macro-level architecture of the Galaxy AI ecosystem, illustrating Orbit's shared agent core running in both the Linux runtime (Orbit) and the browser runtime (Olit).*
 
@@ -318,27 +277,7 @@ Olit is delivered as a standard Galaxy visualization plugin built on `galaxy-cha
 
 Inside the browser, Olit keeps the user interface decoupled from the background worker and separates shared Orbit components from browser-specific extensions. Figure 3.2 shows this layout over remote Galaxy infrastructure.
 
-```mermaid
-flowchart TD
-    subgraph Client["Olit Browser Runtime"]
-        UI["UI Shell: Orbit Chat UI + Olit Artifact Pane & Modals"]
-        Engine["Agent Engine: Orbit Core in pi-durable Web Worker"]
-        Pyodide["Pyodide Wasm"]
-        OPFS["OPFS SQLite"]
-        Skills["Skills Router"]
-
-        UI <-->|"Asynchronous Worker Messaging"| Engine
-        Engine --> Pyodide
-        Engine --> OPFS
-        Engine --> Skills
-    end
-
-    subgraph Server["Remote Galaxy Server Infrastructure"]
-        API["Galaxy API: Tools, Datasets, Workflows, Pages, Charts"]
-    end
-
-    Engine <-->|"Authenticated REST APIs using Session Cookies"| API
-```
+![Internal Layout of Olit's Browser Runtime](figures/olit_browser_runtime.svg)
 
 *Figure 3.2: Internal layout of Olit's browser runtime over remote Galaxy infrastructure.*
 
@@ -414,21 +353,30 @@ Visual data exploration is handled by a dual-pathway tool layer (`visualizations
 
 To ensure scientific reproducibility, the agent follows the **Scientific Provenance Principle**: if a chart requires a transformation that Vega-Lite cannot perform, it never fabricates data points; instead, it runs a Galaxy tool or uploads a verified transformed dataset so the history remains intact.
 
-### 3.5 Session Resumability and State Persistence
+### 3.5 The Visualization Structure Spectrum
 
-Figure 3.3 illustrates the session lifecycle and resumption workflow in Olit.
+There is a basic trade-off in scientific plotting between how much structure a tool enforces and how much flexibility it gives the user. Figure 3.3 lays out four common levels as a horizontal triangle, going from the most structured option on the right tip to free-form Python code on the wide left side.
 
-```mermaid
-flowchart TD
-    Start["Open Olit on History"] --> Check{"Existing Session?"}
-    Check -->|"Yes"| Resume["Restore Previous Session & Notebook"]
-    Check -->|"No"| Fresh["Start Fresh Analysis"]
-    Resume --> Work["Interactive Analysis & Execution"]
-    Fresh --> Work
-    Work --> Save["Persist State (Local Cache / Galaxy Visualization)"]
-```
+![Visualization Structure vs. Flexibility Spectrum](figures/viz_structure_spectrum.svg)
 
-*Figure 3.3: Session lifecycle and resumption workflow in Olit.*
+*Figure 3.3: Four visualization levels arranged from free-form Python plotting on the left to fixed Galaxy Charts JSON on the right. Olit uses Tiers 1 and 2.*
+
+1. **Tier 1: Galaxy Charts JSON (`save_visualization`):** At the right tip are Galaxy's built-in display plugins such as Plotly, Kepler.gl, IGV, and NGL. Each plugin only accepts a fixed set of JSON parameters defined in its XML file. You can only change the settings the plugin supports, so flexibility is limited, but every chart is checked against a known schema, saved in Galaxy, and works out of the box for specialized formats like genomic tracks, 3D structures, and maps.
+2. **Tier 2: Single-Dataset Vega-Lite (`vega_dataset`):** Moving one step left, `vega_dataset` lets the agent build custom charts (scatter plots, grouped boxplots, dot plots, heatmaps) from one Galaxy table (`CSV`, `TSV`, or `Tabular`). It gives much more layout freedom than fixed plugins without needing custom plotting scripts, while keeping the chart tied directly to a single history dataset.
+3. **Tier 3: Multi-Dataset Vega-Lite:** Standard Vega-Lite specs can also pull in extra tables and join them on the fly using `transform.from.data`. This makes it possible to combine data inside the chart spec itself, but those joins happen hidden inside the visualization rather than creating a new dataset in the Galaxy history.
+4. **Tier 4: Free-Form Python Plotting:** On the wide left side is plain Python plotting code, such as Matplotlib or Seaborn in a JupyterLite AI notebook. You can draw almost anything this way, but there is no schema checking, and reproducing the plot means re-running the script rather than loading a saved chart definition linked to a Galaxy dataset.
+
+Olit sticks to **Tiers 1 and 2**. When a plot needs data from multiple files or heavy reshaping, the agent does not try to do that inside the chart spec or draw a static Python figure. Instead, it prepares the data first using Pyodide or a Galaxy tool, uploads the cleaned table to the history, and then plots that table with Tier 1 or Tier 2.
+
+In principle, an architecture can always shift from right to left (moving from structured tools toward less structured or unstructured ones) because a more flexible layer can replace what a narrower tool does. For instance, free-form Python or multi-dataset Vega-Lite can recreate almost any scatter plot, heatmap, or chart that a fixed plugin produces. Shifting toward the unstructured side has clear upsides: the agent is rarely blocked by missing plugin options, unusual layouts, or strict schema errors, and it can handle custom joins in one step. The downsides are just as real, though: arbitrary code is much harder to check automatically, data transformations get hidden inside plotting scripts instead of producing tracked Galaxy datasets, and LLMs make more inconsistent mistakes when writing open-ended code than when filling out a small validated schema. Generic plotting code also cannot easily match specialized interactive viewers like IGV for large genomic tracks or NGL for 3D protein structures. Staying on the structured side (Tiers 1 and 2) trades away some layout freedom in exchange for reliable validation, native interactive viewers, and clean dataset provenance. Section 4.6 looks at how this trade-off plays out in our test scenarios.
+
+### 3.6 Session Resumability and State Persistence
+
+Figure 3.4 illustrates the session lifecycle and resumption workflow in Olit.
+
+![Session Lifecycle and Resumption Workflow in Olit](figures/session_lifecycle.svg)
+
+*Figure 3.4: Session lifecycle and resumption workflow in Olit.*
 
 Because the browser runtime owns the agent execution state, Olit implements a multi-tiered session recovery mechanism:
 - **Cross-Device Portability:** Users can serialize an active session into a persistent Galaxy Visualization object. This enables researchers to share interactive analytical sessions with collaborators across independent machines.
@@ -607,41 +555,56 @@ On `usegalaxy.eu` (`galaxy-ai`), Turn 1 succeeded cleanly: Olit saved the NGL vi
 
 ---
 
-### 4.5 Failure Mode Taxonomy and Limitations
+### 4.5 Evidence That the Dual-Pathway Mechanism Works
 
-Running these scenarios on a live Galaxy server highlighted eight common issues and limits:
+Behavior observed across the live scenarios shows that **the dual-pathway routing between `save_visualization` and `vega_dataset` works as intended**, rather than representing a failure:
+
+- **Routing Around Plugin Grouping Constraints (`plotly` → `vega_dataset`):** Galaxy's built-in `plotly` plugin uses 1-based column indices with a single color per track, and `plotly_box` reads a single `y` column without grouping by an `x` category. In Scenario 2 (`vega-enriched-world-happiness`), the agent handled this boundary cleanly: it used `save_visualization` with `plotly` when asked for a saved Galaxy chart in Turn 3, and switched to client-side `vega_dataset` in Turn 4 to produce the continent-grouped boxplot that `plotly_box` cannot express.
+
+---
+
+### 4.6 Intentional Design Decisions
+
+Two constraints encountered during scenario development reflect **deliberate architectural choices** rather than defects in Olit or the visualization tools:
+
+- **Single-Dataset Contract in `vega_dataset`:** When we initially tested mapping city disease rates in Vega-Lite with an external TopoJSON basemap (`us-10m.json`), `vega_dataset` rejected inline data, secondary `transform.from.data` lookups, and non-tabular files. This is an intentional design decision: keeping `vega_dataset` bound to a single `tabular`, `csv`, or `tsv` Galaxy dataset ensures every chart remains tied to verifiable Galaxy provenance without bloating the prompt with raw rows or unverified external assets. Multi-file or geospatial map overlays are instead handled by dedicated Galaxy plugins such as `kepler` (Scenario 5), or joined into a single history dataset via Pyodide before charting (Scenario 2).
+- **Structured Visualization Pathways vs. Free-Form Python Plotting:** Restricting visualization output to Galaxy Charts plugins and declarative Vega-Lite specs—rather than exposing arbitrary static Python plotting—is a deliberate trade-off to keep visualizations interactive, reproducible, and linked directly to Galaxy datasets and notebooks.
+
+---
+
+### 4.7 Failure Mode Taxonomy and Limitations
+
+Separating intentional design boundaries from genuine errors leaves five recurring failure modes and practical limits observed on a live Galaxy server:
+
 - **Dots in Column Names (`p.adjust`):** Column names with dots (common in R outputs like `clusterProfiler` and `DESeq2`) are treated by Vega-Lite as nested JSON paths (`datum["p"]["adjust"]`), turning numbers into `NaN` and hiding all data points unless renamed first.
 - **Missing Numeric Types in Chart Specs:** If the agent leaves out `"type": "quantitative"` on a calculated field (such as `-log10(padj)`), Vega-Lite treats it as a category list, which breaks continuous color gradients.
-- **Plugin Grouping Limits:** Built-in Galaxy plugins like `plotly` use 1-based column numbers and fixed per-track colors, and `plotly_box` does not support grouping by an `x` category, so multi-group statistical charts must fall back to Vega-Lite.
-- **Single-Table and Format Limits in `vega_dataset`:** When we first tried to map city disease rates in Vega-Lite using a TopoJSON basemap (like Vega's map examples), `vega_dataset` rejected both inline data and secondary `transform.from.data` lookups, as well as non-tabular files like TopoJSON. Because `vega_dataset` is built around a single `tabular`, `csv`, or `tsv` Galaxy dataset, multi-file or map-overlay charts must use a dedicated Galaxy plugin instead (such as `kepler` in Scenario 5).
-- **Structured Charts vs. Free-Form Python Plotting:** Olit restricts visualization output to two structured pathways: Galaxy Charts plugins and Vega-Lite specs. It does not expose free-form Python plotting, which keeps charts consistent and tied to Galaxy datasets but limits custom multi-layer or unsupported plot types.
 - **Plugin XML vs. Runtime Renderer Mismatches (`igv.xml` `cnv`):** Galaxy visualization XML declarations can advertise option values that the underlying client library does not support—for example, `igv.xml` offers `type="cnv"`, which `igv.js` rejects at runtime (`Could not determine track type for file`), requiring `type="auto"` for `bedgraph` tracks.
 - **Schema-Validation Retry Loops & Galaxy String-Float Round-Trip (`radius` / `opacity`):** Galaxy stores and returns NGL float defaults (such as `"radius": "0.05"` and `"opacity": "1"`) as strings via `get_visualization`, whereas Olit's `save_visualization` validator enforces numeric JSON Schema types (`expected number, received string`). When an LLM echoes those fetched defaults back unchanged, it receives a type error and can get trapped repeating the exact same call until timeout (`480s` in Scenario 7) rather than coercing `"0.05"` to `0.05`.
 - **Agent Mistakes vs. Server Delays:** It is important to separate model mistakes (like wrong column names, which the agent can fix from error messages) from browser memory limits on large files and remote Galaxy queue delays (which can take several minutes during busy periods on `usegalaxy.eu`).
 
 ---
 
-### 4.6 Cross-Agent Comparison on Identical Data and Prompt
+### 4.8 Cross-Agent Comparison on Identical Data and Prompt
 
 To compare how different browser-resident AI assistants inside Galaxy handle the exact same data-enrichment and visualization request, we evaluate **JupyterLite AI (Jupyternaut)**, **Vintent**, and **Olit** on the identical task using `2019.csv` (World Happiness 2019) and `all.csv` (ISO-3166 country-to-region mapping) with the exact same prompt:
 
 > *"Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title."*
 
-#### 4.6.1 JupyterLite AI (Jupyternaut)
+#### 4.8.1 JupyterLite AI (Jupyternaut)
 
 Running inside Galaxy's JupyterLite visualization with a `Python (Pyodide)` kernel, Jupyternaut decomposes the request into notebook tool calls (`create_notebook`, `add_cell`, and `run_cell`) to build `country_health_analysis.ipynb`. It loads `2019.csv` and `all.csv`, resolves the country-name mismatches, verifies 100% region coverage, and renders a static Matplotlib scatter plot (`Healthy Life Expectancy vs GDP per Capita (2019)`) colored by `Region` (`Europe`, `Oceania`, `Americas`, `Asia`, `Africa`) with a legend and axis labels (Figure 4.11).
 
 ![JupyterLite AI (Jupyternaut) World Happiness Scatter Plot](figures/comparison_jupyterlite_ai.png)  
 *Figure 4.11: JupyterLite AI (`JNAUT`) running on a `Python (Pyodide)` kernel inside `usegalaxy.eu`, executing the unified prompt in `country_health_analysis.ipynb` and producing a static `Region`-colored scatter plot.*
 
-#### 4.6.2 Vintent
+#### 4.8.2 Vintent
 
 Launched as a single-dataset Galaxy `Charts UI` visualization on `2019.csv`, **Vintent** (*Intent driven Charts*) cannot access a second history dataset (`all.csv`) or perform an in-browser Python merge. Unable to resolve the `region` column, it falls back to coloring every point by `Country or region` (producing a truncated legend with `... 127 entries` instead of 5 regions) and renders a generic subtitle (`"Visualizing Scatter Plot."`) without a custom title (Figure 4.12).
 
 ![Vintent World Happiness Scatter Plot](figures/comparison_vintent.png)  
 *Figure 4.12: Vintent inside `usegalaxy.eu` given the identical prompt on `2019.csv`: because it cannot load or merge `all.csv`, it colors by `Country or region` (`... 127 entries`) rather than regions.*
 
-#### 4.6.3 Olit
+#### 4.8.3 Olit
 
 Running inside Galaxy as a visualization plugin, **Olit** downloads both `2019.csv` and `all.csv` from the history (`download_dataset`), executes iterative in-browser Python steps (`run_python` via Pyodide) to inspect unmatched countries and achieve 100% `region` coverage, uploads the enriched table back to Galaxy, and renders an interactive Vega-Lite scatter plot (`Healthy Life Expectancy vs GDP per Capita by Region (2019)`) colored across all five regions (`Africa`, `Americas`, `Asia`, `Europe`, `Oceania`) directly in its Artifact Pane (Figure 4.13).
 

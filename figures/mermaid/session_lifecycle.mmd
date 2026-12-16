@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Open Olit on History"] --> Check{"Existing Session?"}
+    Check -->|"Yes"| Resume["Restore Previous Session & Notebook"]
+    Check -->|"No"| Fresh["Start Fresh Analysis"]
+    Resume --> Work["Interactive Analysis & Execution"]
+    Fresh --> Work
+    Work --> Save["Persist State (Local Cache / Galaxy Visualization)"]

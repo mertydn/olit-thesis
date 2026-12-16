@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #64748b; }
+      .group-title { font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+      .card-title { font-size: 14px; font-weight: 700; }
+      .card-sub { font-size: 12px; }
+      .edge-text { font-size: 11.5px; font-weight: 600; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1080" height="510" fill="#ffffff" rx="10"/>
+
+  <!-- Header -->
+  <text x="540" y="36" text-anchor="middle" class="title">Internal Layout of Olit's Browser Runtime</text>
+  <text x="540" y="57" text-anchor="middle" class="subtitle">Decoupled UI shell and background Web Worker operating over remote Galaxy infrastructure</text>
+
+  <!-- ==================== OLIT BROWSER RUNTIME ==================== -->
+  <rect x="44" y="80" width="992" height="262" rx="12" fill="#eef6f6" stroke="#2d7a78" stroke-width="1.8"/>
+  <text x="66" y="104" class="group-title" fill="#164e63">Olit Browser Runtime (Galaxy Visualization Plugin)</text>
+
+  <!-- UI Shell -->
+  <rect x="70" y="124" width="300" height="194" rx="10" fill="#ffffff" stroke="#285882" stroke-width="1.8"/>
+  <rect x="70" y="124" width="300" height="40" rx="10" fill="#285882"/>
+  <rect x="70" y="150" width="300" height="14" fill="#285882"/>
+  <text x="220" y="149" text-anchor="middle" class="card-title" fill="#ffffff">UI Shell (Main Thread)</text>
+  <text x="92" y="194" class="card-sub" fill="#1e293b">• Orbit Chat UI &amp; Streaming</text>
+  <text x="92" y="220" class="card-sub" fill="#1e293b">• Olit Artifact Pane (Vega-Embed)</text>
+  <text x="92" y="246" class="card-sub" fill="#1e293b">• Plan Approval &amp; Review Modals</text>
+  <text x="92" y="272" class="card-sub" fill="#1e293b">• Embedded Galaxy Charts Views</text>
+
+  <!-- Bidirectional Arrow: UI Shell <-> Agent Engine -->
+  <line x1="382" y1="221" x2="508" y2="221" stroke="#163354" stroke-width="2"/>
+  <polygon points="370,221 384,215 384,227" fill="#163354"/>
+  <polygon points="520,221 506,215 506,227" fill="#163354"/>
+  <text x="445" y="200" text-anchor="middle" class="edge-text">Async Worker</text>
+  <text x="445" y="214" text-anchor="middle" class="edge-text">Messaging</text>
+
+  <!-- Agent Engine -->
+  <rect x="520" y="124" width="256" height="194" rx="10" fill="#ffffff" stroke="#163354" stroke-width="1.8"/>
+  <rect x="520" y="124" width="256" height="48" rx="10" fill="#163354"/>
+  <rect x="520" y="156" width="256" height="16" fill="#163354"/>
+  <text x="648" y="145" text-anchor="middle" class="card-title" fill="#ffffff">Agent Engine</text>
+  <text x="648" y="163" text-anchor="middle" font-size="11.5" fill="#93c5fd">Orbit Core in pi-durable Web Worker</text>
+  <text x="542" y="200" class="card-sub" fill="#1e293b">• Agent Loop &amp; Prompts</text>
+  <text x="542" y="226" class="card-sub" fill="#1e293b">• Tool Dispatching</text>
+  <text x="542" y="252" class="card-sub" fill="#1e293b">• @galaxyproject/galaxy-ops</text>
+  <text x="542" y="278" class="card-sub" fill="#1e293b">• LLM Communication</text>
+
+  <!-- Worker Modules -->
+  <rect x="832" y="124" width="180" height="54" rx="8" fill="#468fb3"/>
+  <text x="922" y="148" text-anchor="middle" class="card-title" fill="#ffffff">Pyodide Wasm</text>
+  <text x="922" y="166" text-anchor="middle" class="card-sub" fill="#e0f2fe">In-browser Python</text>
+
+  <rect x="832" y="194" width="180" height="54" rx="8" fill="#468fb3"/>
+  <text x="922" y="218" text-anchor="middle" class="card-title" fill="#ffffff">OPFS SQLite</text>
+  <text x="922" y="236" text-anchor="middle" class="card-sub" fill="#e0f2fe">Local session state</text>
+
+  <rect x="832" y="264" width="180" height="54" rx="8" fill="#468fb3"/>
+  <text x="922" y="288" text-anchor="middle" class="card-title" fill="#ffffff">Skills Router</text>
+  <text x="922" y="306" text-anchor="middle" class="card-sub" fill="#e0f2fe">Vendored skills</text>
+
+  <!-- Arrows Agent Engine -> Modules -->
+  <line x1="776" y1="151" x2="820" y2="151" stroke="#163354" stroke-width="1.8"/>
+  <polygon points="832,151 818,146 818,156" fill="#163354"/>
+
+  <line x1="776" y1="221" x2="820" y2="221" stroke="#163354" stroke-width="1.8"/>
+  <polygon points="832,221 818,216 818,226" fill="#163354"/>
+
+  <line x1="776" y1="291" x2="820" y2="291" stroke="#163354" stroke-width="1.8"/>
+  <polygon points="832,291 818,286 818,296" fill="#163354"/>
+
+  <!-- Bidirectional Arrow: Agent Engine <-> Galaxy Server -->
+  <line x1="648" y1="330" x2="648" y2="396" stroke="#163354" stroke-width="2"/>
+  <polygon points="648,318 642,332 654,332" fill="#163354"/>
+  <polygon points="648,408 642,394 654,394" fill="#163354"/>
+  <rect x="502" y="358" width="292" height="22" rx="4" fill="#ffffff"/>
+  <text x="648" y="373" text-anchor="middle" class="edge-text">Authenticated REST APIs using Session Cookies</text>
+
+  <!-- ==================== REMOTE GALAXY SERVER ==================== -->
+  <rect x="44" y="408" width="992" height="78" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="66" y="432" class="group-title" fill="#475569">Remote Galaxy Server Infrastructure</text>
+
+  <rect x="330" y="440" width="636" height="34" rx="7" fill="#163354"/>
+  <text x="648" y="462" text-anchor="middle" class="card-title" fill="#ffffff">Galaxy API: Tools · Datasets · Workflows · Pages · Charts</text>
+</svg>

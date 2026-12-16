@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+  <defs>
+    <style>
+      text {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 14.5px; fill: #475569; }
+      .axis-bold { font-size: 14px; font-weight: 700; }
+      .axis-sub { font-size: 12px; fill: #475569; }
+      .tier-num { font-size: 12px; font-weight: 700; letter-spacing: 0.4px; }
+      .tier-title { font-size: 17px; font-weight: 700; }
+      .tier-body { font-size: 12.5px; }
+      .callout-title { font-size: 13.5px; font-weight: 700; fill: #163a5f; }
+      .callout-body { font-size: 12px; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Clean white background -->
+  <rect width="1200" height="620" fill="#ffffff" rx="8"/>
+
+  <!-- Header -->
+  <text x="600" y="42" text-anchor="middle" class="title">Visualization Structure vs. Expressive Flexibility Spectrum</text>
+  <text x="600" y="66" text-anchor="middle" class="subtitle">Widening horizontally from strictly schema-bound Galaxy plugins (right apex) to free-form Python plotting (left base)</text>
+
+  <!-- Top Axis: Unstructured -> Most Structured -->
+  <line x1="100" y1="104" x2="1084" y2="104" stroke="#1e3a5f" stroke-width="2.5"/>
+  <polygon points="1100,104 1082,96 1082,112" fill="#1e3a5f"/>
+  <text x="100" y="94" text-anchor="start" class="axis-bold" fill="#1e3a5f">Unstructured</text>
+  <text x="600" y="94" text-anchor="middle" class="axis-sub">Increasing schema validation, provenance &amp; reproducibility</text>
+  <text x="1100" y="94" text-anchor="end" class="axis-bold" fill="#1e3a5f">Most Structured</text>
+
+  <!-- Horizontal Triangle Slices (Base x=100, y=140..480; Apex x=1100, y=310) -->
+  <!-- Formula: half_h(x) = 170 * (1100 - x) / 1000 -->
+
+  <!-- Tier 4 (Left, Widest): x=100..346 -->
+  <polygon points="100,140 346,181.8 346,438.2 100,480" fill="#8cc2db"/>
+  <text x="218" y="254" text-anchor="middle" class="tier-num" fill="#0f2942">TIER 4 · UNSTRUCTURED</text>
+  <text x="218" y="280" text-anchor="middle" class="tier-title" fill="#0f172a">Free-Form Python</text>
+  <text x="218" y="302" text-anchor="middle" class="tier-title" fill="#0f172a">Plotting</text>
+  <text x="218" y="330" text-anchor="middle" class="tier-body" fill="#1e293b">Matplotlib, Seaborn, custom code</text>
+  <text x="218" y="350" text-anchor="middle" class="tier-body" fill="#1e293b">e.g., JupyterLite AI notebooks</text>
+  <text x="218" y="370" text-anchor="middle" class="tier-body" fill="#1e293b">Maximum freedom · no schema</text>
+
+  <!-- Tier 3 (Mid-Left): x=354..600 -->
+  <polygon points="354,183.2 600,225 600,395 354,436.8" fill="#468fb3"/>
+  <text x="472" y="264" text-anchor="middle" class="tier-num" fill="#e0f2fe">TIER 3 · LESS STRUCTURED</text>
+  <text x="472" y="290" text-anchor="middle" class="tier-title" fill="#ffffff">Vega-Lite</text>
+  <text x="472" y="312" text-anchor="middle" class="tier-title" fill="#ffffff">(Multi-Dataset)</text>
+  <text x="472" y="338" text-anchor="middle" class="tier-body" fill="#e2e8f0">Multi-source specs &amp; lookups</text>
+  <text x="472" y="357" text-anchor="middle" class="tier-body" fill="#e2e8f0">transform.from.data joins</text>
+
+  <!-- Tier 2 (Mid-Right): x=608..854 -->
+  <polygon points="608,226.4 854,268.2 854,351.8 608,393.6" fill="#285882"/>
+  <text x="718" y="280" text-anchor="middle" class="tier-num" fill="#bae6fd">TIER 2 · STRUCTURED</text>
+  <text x="718" y="304" text-anchor="middle" class="tier-title" fill="#ffffff">Vega-Lite</text>
+  <text x="718" y="325" text-anchor="middle" class="tier-body" fill="#f1f5f9">(Single Dataset)</text>
+  <text x="718" y="346" text-anchor="middle" class="tier-body" fill="#cbd5e1">vega_dataset · CSV/TSV</text>
+
+  <!-- Tier 1 (Right Apex): x=862..1100 -->
+  <polygon points="862,269.5 1100,310 862,350.5" fill="#163354"/>
+  <text x="928" y="305" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Galaxy</text>
+  <text x="928" y="324" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Charts</text>
+
+  <!-- Callout above Tier 1 Apex for full details -->
+  <line x1="960" y1="286" x2="960" y2="218" stroke="#163354" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <circle cx="960" cy="286" r="3.5" fill="#163354"/>
+  <text x="960" y="168" text-anchor="middle" class="callout-title">Tier 1 · Most Structured</text>
+  <text x="960" y="187" text-anchor="middle" class="callout-body">Galaxy Charts JSON (save_visualization)</text>
+  <text x="960" y="205" text-anchor="middle" class="callout-body">Plugin XML schemas: Plotly, Kepler.gl, IGV, NGL</text>
+
+  <!-- Olit Scope Bracket under Tiers 2 & 1 -->
+  <path d="M 608,452 L 608,468 L 1100,468 L 1100,452" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+  <text x="854" y="490" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e3a5f">Olit's Structured Visualization Scope (Tiers 1 &amp; 2)</text>
+  <text x="854" y="508" text-anchor="middle" font-size="12" fill="#475569">Data joins &amp; reshaping run first via Pyodide or Galaxy tools, then render in Tier 1 or 2</text>
+
+  <!-- Bottom Axis: Fixed Views -> Widest Expressive Flexibility (right to left) -->
+  <line x1="1100" y1="554" x2="116" y2="554" stroke="#2d7a78" stroke-width="2.5"/>
+  <polygon points="100,554 118,546 118,562" fill="#2d7a78"/>
+  <text x="100" y="580" text-anchor="start" class="axis-bold" fill="#2d7a78">Widest Flexibility</text>
+  <text x="600" y="580" text-anchor="middle" class="axis-sub">Increasing visual &amp; programmatic freedom</text>
+  <text x="1100" y="580" text-anchor="end" class="axis-bold" fill="#2d7a78">Fixed Views</text>
+</svg>
