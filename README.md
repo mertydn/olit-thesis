@@ -51,6 +51,7 @@ The primary contribution of this thesis is an empirical evaluation of these visu
   - [4.6 Intentional Design Decisions](#46-intentional-design-decisions)
   - [4.7 Failure Mode Taxonomy and Limitations](#47-failure-mode-taxonomy-and-limitations)
   - [4.8 Cross-Agent Comparison on Identical Data and Prompt](#48-cross-agent-comparison-on-identical-data-and-prompt)
+  - [4.9 Offline Operations Benchmark (Ops Bench)](#49-offline-operations-benchmark-ops-bench)
 - [Bibliography](#bibliography)
 
 ---
@@ -612,6 +613,91 @@ Running inside Galaxy as a visualization plugin, **Olit** downloads both `2019.c
 *Figure 4.13: Olit inside `usegalaxy.eu` given the identical prompt, downloading both history datasets, resolving all region mismatches in Pyodide, and rendering an interactive Vega-Lite scatter plot across all five regions.*
 
 **Summary of Comparison:** While **Vintent** is restricted to single-dataset charting without cross-file Python merging, both **JupyterLite AI** and **Olit** successfully complete the multi-file enrichment and 5-region visualization; **JupyterLite AI** produces a static notebook figure inside a code-cell workflow, whereas **Olit** keeps the workflow inside Galaxy's history model and outputs an interactive, dataset-backed Vega-Lite chart.
+
+---
+
+### 4.9 Offline Operations Benchmark (Ops Bench)
+
+Live multi-turn scenarios on `usegalaxy.eu` test the complete browser workflow, but they are slow and affected by remote server queues. To test visualization accuracy across hundreds of cases and multiple models without running a browser, we also evaluate Olit using an offline **Ops Bench**. All charts in this section are generated directly from recorded benchmark snapshots by the evaluation reporting script, so every figure can be regenerated whenever prompts, tool definitions, or models change.
+
+Instead of calling a live Galaxy server, the benchmark runs against a lightweight local mock API that serves fixed dataset metadata, history listings, reference tables, and plugin XML definitions. Using Olit's own tool layer, each test gives the model the same dataset and plugin information it receives in production and asks it to pick a visualization plugin, configure plugin settings and tracks, write a Vega-Lite chart specification, or decline when the request cannot be satisfied by the data or plugin.
+
+Each test runs 3 times per model (`gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b`). Answers are graded automatically:
+- **Validity and Retry:** Olit's validator checks every answer on the first attempt, and a rejected answer gets one retry using the returned error message.
+- **Intent and Plotted Data:** The final answer must satisfy the test case's requirements without making unrequested changes. For Vega-Lite charts, the grader also evaluates the compiled specification against the dataset (without rendering) to check that the plotted axes, values, and groups match a reference answer.
+- **Confidence Intervals:** Pass rates and paired percentage-point (`pp`) differences report 95% cluster-bootstrap intervals over underlying cases; intervals that exclude zero are shown in bold.
+
+#### 4.9.1 Plugin Selection, Structured XML Plugins, and Vega-Lite
+
+Table 4.2 and Figures 4.14–4.15 summarize the production runs across six visualization tasks: choosing a plugin (`30` cases), four Galaxy display plugins (`Kepler.gl`, `Plotly`, `IGV`, `NGL` with full XML help text), and `Vega-Lite` (`101` cases).
+
+| Bench | Pathway (Tier) | Cases (Runs) | `gemma-4-31b-it` | `gpt-oss-120b` | `qwen-3.8-27b` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Choosing a plugin | Plugin discovery | 30 (90) | 94% (29/30) | 97% (30/30) | **99%** (30/30) |
+| Kepler.gl | Galaxy Charts (Tier 1) | 88 (264) | 88% (80/88) | 91% (87/88) | **98%** (88/88) |
+| Plotly | Galaxy Charts (Tier 1) | 47 (141) | 87% (41/47) | 91% (46/47) | **94%** (46/47) |
+| IGV | Galaxy Charts (Tier 1) | 33 (99) | 87% (29/33) | 91% (33/33) | **93%** (32/33) |
+| NGL | Galaxy Charts (Tier 1) | 36 (108) | 78% (28/36) | **87%** (32/36) | 84% (34/36) |
+| Vega-Lite | `vega_dataset` (Tier 2) | 101 (303) | **63%** (70/101) | 62% (72/101) | 53% (67/101) |
+
+*Table 4.2: Production Ops Bench pass rates across three models (3 runs per case, 2026-12-17). Fractions in parentheses show cases solved in at least one of the three runs.*
+
+![Ops Bench Pass Rates Across Three Models](figures/bench/bench.svg)  
+*Figure 4.14: Production Ops Bench pass rates with 95% confidence intervals across `gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b` (3 runs per case).*
+
+![Ops Bench Cases Solved at Least Once](figures/bench/solved.svg)  
+*Figure 4.15: Share of cases solved in at least one of three runs per bench and model.*
+
+Three results stand out across all three models:
+1. **Models reliably pick the right plugin:** Plugin selection reaches **94–99%** (`29/30` to `30/30` solved), showing that choosing which Galaxy viewer fits a file is rarely the bottleneck.
+2. **Structured XML plugins consistently beat open-ended Vega-Lite:** Across all three models, Tier 1 Galaxy Charts plugins score **78–98%** (`80–100%` of cases solved at least once), while Tier 2 Vega-Lite scores **53–63%** (`67–72` of `101` cases solved). This directly backs up the structure vs. flexibility trade-off described in Section 3.5.
+3. **One correction round rescues strict schema mistakes:** On NGL, `qwen-3.8-27b` only gets `37%` valid (`35%` pass) on its first try, yet climbs to **84%** pass after receiving Olit's validation feedback. Tight validation catches formatting bugs before anything reaches the user.
+
+#### 4.9.2 Effect of Help Texts and Tool Descriptions
+
+We also tested how sensitive models are to the text inside plugin XML definitions and tool schemas. Figure 4.16 compares each XML plugin with its full help descriptions (`full`) against the same plugin with all help descriptions removed (`none`). Help texts give the clearest boost on **Kepler.gl**, the largest and most complex plugin (`+5 pp` on `qwen-3.8-27b`, interval excluding zero; `+5 pp` on `gpt-oss-120b`; `+0 pp` on `gemma-4-31b-it`), whereas simpler plugins (`Plotly`, `IGV`, `NGL`) show small differences whose intervals cross zero.
+
+![Effect of Plugin XML Help Text](figures/bench/help.svg)  
+*Figure 4.16: Paired difference in pass rate (with help text minus without help text, 95% CI) across the four XML plugin benches.*
+
+Ops Bench also catches subtle bugs in how plugin inputs are described to the model. Previously, Olit's plugin details tool described dataset inputs such as IGV's genome as a plain string ID instead of a structured dataset object. While `gpt-oss-120b` and `qwen-3.8-27b` worked around that mismatch, `gemma-4-31b-it` followed the description literally and failed. Fixing the input description raised `gemma-4-31b-it`'s IGV pass rate by **+38 pp** with help texts and **+43 pp** without help texts (Figure 4.17), without hurting the other models.
+
+![Effect of Fixing IGV Data Input Descriptions](figures/bench/comparison.svg)  
+*Figure 4.17: Change in IGV pass rate after fixing how Olit describes structured dataset inputs to the model.*
+
+#### 4.9.3 Vega-Lite Design Ablations and Failure Breakdown
+
+To measure which parts of Olit's Vega-Lite tool actually improve chart quality, we ablated three design choices across the `94` single-dataset Vega-Lite cases (`282` runs per model; the remaining `7` multi-dataset cases from the full `101`-case Vega-Lite bench are excluded because every variant charts a single table):
+- **Data loading:** *Controlled* (Olit attaches the Galaxy data source automatically), *Assisted* (Olit fills in missing format metadata), *Shared* (the model is shown the data block and writes it itself), or *Unassisted* (the model writes the data source on its own).
+- **Specification check:** *Validated* (rejects charts that Vega-Lite cannot compile) vs. *Unvalidated*.
+- **Field check:** *Verified* (rejects column names that do not exist in the dataset) vs. *Unverified*.
+
+Production Olit combines all three (**Controlled, Validated, Verified**). Removing all three (**Unassisted, Unvalidated, Unverified**) drops pass rates sharply on every model: **−22 pp** on `gemma-4-31b-it` (`67% → 45%`), **−14 pp** on `gpt-oss-120b` (`63% → 50%`), and **−18 pp** on `qwen-3.8-27b` (`53% → 35%`), with every 95% interval strictly below zero (Figure 4.18).
+
+![Vega-Lite Tool Design Ablations vs. Production](figures/bench/variants.svg)  
+*Figure 4.18: Pass rates and paired percentage-point changes against Production (`Controlled, Validated, Verified`) across simpler Vega-Lite tool designs (`94` single-dataset cases, 3 runs each).*
+
+Figure 4.19 explains *why* those raw variants fail. Each run falls into one of six outcome categories:
+- **`passed`:** Valid chart that plots the requested data and satisfies all checks or correctly declines an impossible request.
+- **`other data`:** A valid, non-empty chart whose plotted values, axes, or groups differ from the request.
+- **`empty`:** A specification that compiles and runs without an explicit tool error but silently draws an empty chart.
+- **`rejected`:** Caught and rejected by Olit's validator or field checks before rendering, even after the retry round.
+- **`declined`:** The model refused a request that could actually be plotted.
+- **`other failure`:** Remaining errors such as malformed JSON, missing required styling/interaction checks, or unrequested edits.
+
+Without Olit's data loading and checks, models frequently produce specifications that silently render **empty charts** (`95` of `282` runs on `gemma`, `78` on `gpt-oss`, and `133` on `qwen`). In Production, silent empty charts drop to `2`, `4`, and `17` runs respectively: broken column names and invalid specs are caught and rejected up front rather than drawing blank plots, while `other data` stays roughly constant across designs because choosing the wrong axis or aggregation is a modeling error rather than a schema bug.
+
+![Vega-Lite Failure Breakdown Across Designs](figures/bench/failures.svg)  
+*Figure 4.19: Breakdown of Vega-Lite outcomes (`passed`, `other data`, `empty`, `rejected`, `declined`, `other failure`) across all eight tool designs and three models (`282` runs each).*
+
+#### 4.9.4 Comparison with End-to-End Visualization Scenarios
+
+Finally, we compare the offline Ops Bench with an expanded suite of `42` end-to-end visualization scenarios run in a local Galaxy instance (`gpt-oss-120b`, 3 runs per scenario, Figure 4.20). The same ranking holds end to end: **38 of 42** scenarios pass (`Choosing a plugin` `4/4`, `Kepler.gl` `15/15`, `IGV` `4/4`, `NGL` `2/2`, `Plotly` `7/8`, and `Vega-Lite` `6/9`).
+
+![End-to-End Visualization Scenario Suite](figures/bench/scenario.svg)  
+*Figure 4.20: End-to-end visualization scenarios solved in at least one of three runs on a local Galaxy instance (`gpt-oss-120b`, `42` scenarios).*
+
+In addition, pairing `Plotly` against `Vega-Lite` on their `47` shared prompts (`141` runs each) confirms why Olit keeps both pathways: on `30` shared-capability prompts, `Plotly` succeeds more reliably (`81/90`, 90% vs. `66/90`, 73%), whereas on `11` capability-extension prompts that Plotly cannot express (such as grouped bars or boxplots), `Plotly` produces `0/33` charts while `Vega-Lite` completes `21/33` (64%). Together, the offline benchmark and live scenarios show that structured Galaxy plugins give the highest reliability when supported, while a validated Vega-Lite tool covers custom statistical charts without collapsing into silent empty plots.
 
 ---
 
