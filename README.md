@@ -404,7 +404,7 @@ Table 4.1 lists the scenarios currently included in this chapter. As we build an
 | `vega-rnaseq-heatmap` | 4 | Pyodide variance/Z-score & hierarchical clustering, Vega-Lite diverging heatmap (`redblue` → `blueorange`) | Mouse mammary RNA-seq counts (`gtn_normalised_counts.tsv`, GSE60450 / Zenodo `2529926`) | [Notebook (eb600c34)](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5) |
 | `viz-kepler-city-disease-map` | 1 | Geospatial plugin discovery and persistence (`save_visualization` with `kepler`, no `vega_dataset`) | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | [Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
 | `viz-igv-ngs-tracks` | 2 | Modality-only selection, 3-track IGV layering (`bam` + `bedgraph` + `vcf`), track styling, `hg19` locus | Overlapping `chr1` NGS fixtures (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`) | [Session (eval-viz-igv-ngs-tracks)](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2) |
-| `viz-ngl-protein-styling` | 2 | Multi-turn NGL Viewer settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`, `radius`) | Bovine lactoperoxidase + paracetamol (`3PY4.pdb`) | [NGL Turn 1 (1a2965a9)](https://usegalaxy.eu/visualizations/display?visualization=ngl&visualization_id=1a2965a99a451dc1) · [Notebook (9fff4855)](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b) |
+| `viz-ngl-protein-styling` | 3 | Multi-turn NGL Viewer settings on white background (`cartoon` → transparent `surface` → `hydrophobicity` surface) | Bovine lactoperoxidase + paracetamol (`3PY4.pdb`) | Local Galaxy (`@galaxyproject/ngl@0.0.31`) · [Earlier EU Notebook (9fff4855)](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b) |
 
 *Table 4.1: Summary of selected visual analytics and browser-side data preparation evaluation scenarios.*
 
@@ -539,20 +539,27 @@ On `usegalaxy.eu`, the scenario passed in `8/100` steps (`waited 202s`, `behavio
 
 ---
 
-#### 4.4.7 Scenario 7: Multi-Turn NGL Protein Styling and Schema Type Recovery (`viz-ngl-protein-styling`)
+#### 4.4.7 Scenario 7: Multi-Turn NGL Protein Styling and State Preservation (`viz-ngl-protein-styling`)
 
 **Overview:**  
-This two-turn NGL-only scenario tests whether Olit can configure NGL Viewer's declarative settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`, `radius`) on `3PY4.pdb` (bovine lactoperoxidase in complex with paracetamol) and update a saved visualization in place (`count: 1`) without dropping earlier settings.
+This three-turn NGL-only scenario tests whether Olit can configure NGL Viewer's declarative settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`, `radius`) on `3PY4.pdb` (bovine lactoperoxidase in complex with paracetamol) and update a single saved visualization in place (`count: 1`) across three styling steps without dropping earlier settings.
 
 **Scenario Prompts:**
-- **Turn 1 (Cartoon + Secondary Structure):** Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a black background, at `high` quality with spin disabled (`false`), and save it.
-- **Turn 2 (Assembly + Surface + Spin On):** Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the black background and high quality.
+- **Turn 1 (Cartoon + Secondary Structure):** Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a white background, at `high` quality with spin disabled (`false`), and save it.
+- **Turn 2 (Assembly + Transparent Surface + Spin On):** Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the white background and high quality.
+- **Turn 3 (Surface Color Scheme Update):** Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.
 
 **Observed Results:**  
-On `usegalaxy.eu` (`galaxy-ai`), Turn 1 succeeded cleanly: Olit saved the NGL visualization ([1a2965a9](https://usegalaxy.eu/visualizations/display?visualization=ngl&visualization_id=1a2965a99a451dc1)) with `mode: "cartoon"`, `colorscheme: "sstruc"`, `backcolor: "black"`, `quality: "high"`, and `spin: "false"` (Figure 4.10), and updated the Notebook ([notebook-9fff4855](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b)). In Turn 2, however, the agent first called `get_visualization` to inspect the existing config, and Galaxy returned NGL's stored float defaults (`"radius": "0.05"` and `"opacity": "1"`) as **strings**. When the model copied those fields into `save_visualization`, Olit's schema validator rejected `"radius": "0.05"` (`Refused: "radius" stores number: Invalid input: expected number, received string`), and `galaxy-ai` repeated the identical call over 50 times until the `480s` timeout. This exposed a concrete round-trip mismatch between Galaxy's stored string-serialized floats (`get_visualization`) and Olit's strict numeric validation (`save_visualization`), compounded by the model's inability to coerce the echoed string to a number.
+Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 4.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: "true"`) while keeping the white background and `high` quality (Figure 4.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 4.10c). Earlier testing of this scenario on `usegalaxy.eu` (`galaxy-ai`) also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 4.7 and Table 4.4).
 
-![Scenario 7: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_3py4.png)  
-*Figure 4.10: Saved NGL Viewer rendering of `3PY4.pdb` (bovine lactoperoxidase with bound ligands) in `cartoon` mode on a black background at `high` quality (`viz-ngl-protein-styling`, Turn 1).*
+![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/nglturn1.png)  
+*Figure 4.10a: Turn 1 — Saved NGL Viewer rendering of `3PY4.pdb` in `cartoon` mode colored by secondary structure on a white background at `high` quality with spin disabled (`viz-ngl-protein-styling`).*
+
+![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/nglturn2.gif)  
+*Figure 4.10b: Turn 2 — Same saved NGL visualization updated in place to the `BU1` biological assembly as a transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, colored by chain, `spin: true`) on a white background.*
+
+![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/nglturn3.gif)  
+*Figure 4.10c: Turn 3 — Same saved NGL visualization updated in place to color the transparent molecular `surface` by `hydrophobicity` while preserving all earlier settings.*
 
 ---
 
