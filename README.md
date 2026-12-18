@@ -692,12 +692,42 @@ Without Olit's data loading and checks, models frequently produce specifications
 
 #### 4.9.4 Comparison with End-to-End Visualization Scenarios
 
-Finally, we compare the offline Ops Bench with an expanded suite of `42` end-to-end visualization scenarios run in a local Galaxy instance (`gpt-oss-120b`, 3 runs per scenario, Figure 4.20). The same ranking holds end to end: **38 of 42** scenarios pass (`Choosing a plugin` `4/4`, `Kepler.gl` `15/15`, `IGV` `4/4`, `NGL` `2/2`, `Plotly` `7/8`, and `Vega-Lite` `6/9`).
+Finally, we compare the offline Ops Bench against an expanded suite of `43` end-to-end visualization scenarios run in a local Galaxy instance across all three models (`3` runs per scenario, `129` runs per model). Figures 4.20–4.23 show the scenario pass rates, cases solved at least once, model requests per passing run, and failure breakdown.
 
-![End-to-End Visualization Scenario Suite](figures/bench/scenario.svg)  
-*Figure 4.20: End-to-end visualization scenarios solved in at least one of three runs on a local Galaxy instance (`gpt-oss-120b`, `42` scenarios).*
+![End-to-End Scenario Success Rate by Model](figures/bench/scenario_rates.svg)  
+*Figure 4.20: End-to-end scenario pass rates with 95% confidence intervals across `gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b` (`43` scenarios, `3` runs each).*
 
-In addition, pairing `Plotly` against `Vega-Lite` on their `47` shared prompts (`141` runs each) confirms why Olit keeps both pathways: on `30` shared-capability prompts, `Plotly` succeeds more reliably (`81/90`, 90% vs. `66/90`, 73%), whereas on `11` capability-extension prompts that Plotly cannot express (such as grouped bars or boxplots), `Plotly` produces `0/33` charts while `Vega-Lite` completes `21/33` (64%). Together, the offline benchmark and live scenarios show that structured Galaxy plugins give the highest reliability when supported, while a validated Vega-Lite tool covers custom statistical charts without collapsing into silent empty plots.
+![End-to-End Scenarios Solved at Least Once](figures/bench/scenario.svg)  
+*Figure 4.21: Scenarios solved in at least one of three runs per family and model (`43` scenarios total).*
+
+![Model Requests per Passing Scenario Run](figures/bench/scenario_exchanges.svg)  
+*Figure 4.22: Median number of model requests per passing scenario run (with interquartile range). Failed runs are omitted.*
+
+![Why End-to-End Scenario Runs Fail](figures/bench/scenario_failures.svg)  
+*Figure 4.23: Outcome breakdown of all `129` end-to-end scenario runs per model (`passed`, `timed out`, `no visualization`, `wrong result`, `error`).*
+
+Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pass rate, **41/43** scenarios solved, including `15/15` on Kepler.gl, `4/4` on IGV, `2/2` on NGL, and `9/10` on Vega-Lite), though it takes more requests per passing run (median `7` vs. `5` on `gpt-oss-120b` and `6` on `gemma-4-31b-it`). `gpt-oss-120b` solves **36/43** scenarios (**67%** pass rate, `0` timeouts), while `gemma-4-31b-it` solves **24/43** scenarios (**50%** pass rate). Notably, `gemma-4-31b-it` performs strongly on IGV (`4/4`, 100%), plugin selection (`4/4`, 100%), and Vega-Lite (`8/10`, 73% pass—ahead of `gpt-oss-120b`'s 50%), yet drops sharply on Kepler.gl (`4/15`, 18%) and NGL (`0/2`, 0%).
+
+Tables 4.3 and 4.4 break down why specific scenarios failed—and why `gemma-4-31b-it` in particular struggled in full multi-turn runs despite scoring `88%` on Kepler.gl and `78%` on NGL in the single-turn Ops Bench.
+
+| Model | Solved | Passed | Timed Out | No Visualization | Wrong Result | Primary Bottleneck |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `qwen-3.8-27b` | **41/43** | **115/129** (89%) | 2 | 4 | 8 | Slowest (median `7` requests); rare Plotly pie/heatmap misses |
+| `gpt-oss-120b` | 36/43 | 86/129 (67%) | **0** | 21 | 22 | Frequently skipped saving Plotly visualizations (`18/24` Plotly runs) |
+| `gemma-4-31b-it` | 24/43 | 65/129 (50%) | **39** | 7 | 18 | Stuck in schema-refusal retry loops until 300s timeout (`33/45` Kepler runs) |
+
+*Table 4.3: Summary of end-to-end scenario outcomes across all `129` runs per model (`43` scenarios × `3` runs).*
+
+| Failure Pattern | Affected Models & Families | Observed Cause in Scenario Logs |
+| :--- | :--- | :--- |
+| **String-vs-number/boolean retry loops** | `gemma-4-31b-it` (`Kepler.gl` `33/45` timed out; `NGL` `0/2`; `Plotly` `4/24` timed out) | Sent strings instead of typed values (`"0.8"` for `opacity`, `"true"`/`"false"` for `enable_3d`/`read_only`, `"4"` for `zoom`, `"0.5"`/`"3"` for NGL `radius`, `"0"`/`"0.01"` for Plotly `hole`/`p_threshold`). After Olit rejected the type mismatch, Gemma kept resending the identical refused call until hitting the 300-second time budget or step cap. |
+| **Skipped visualization save in Plotly** | `gpt-oss-120b` (`Plotly` `18/24` `no visualization`, `3/8` solved); `qwen-3.8-27b` (`viz-plotly-pie-from-counts`) | Answered in chat or attempted an invalid Vega-Lite spec without calling the Galaxy visualization save tool for the staged dataset on histogram, pie, indexed-column, and volcano scenarios. |
+| **Plugin variant mismatch** | All 3 models (`vega-enriched-world-happiness`, `0/3` each) | All three models chose Galaxy's grouped `plotly_groups` plugin instead of the base `plotly` plugin required by the scenario check. |
+| **Column indexing & tool parameter quoting** | `gpt-oss-120b` (`vega-pathway-repair-dotplot`, `0/3`); `gemma-4-31b-it` (`vega-volcano-from-gtn`, `0/3`) | `gpt-oss-120b` referenced positional columns (`col:1`, `col:2`, ...) instead of named headers (`Cluster`, `Description`); `gemma-4-31b-it` wrapped Galaxy tool input keys in extra quotes and looped on tool validation refusals. |
+
+*Table 4.4: Recurring causes behind failed end-to-end scenarios and `gemma-4-31b-it`'s timeout rate.*
+
+In addition, pairing `Plotly` against `Vega-Lite` on their `47` shared prompts (`141` runs each on `gpt-oss-120b`) confirms why Olit keeps both pathways: on `30` shared-capability prompts, `Plotly` succeeds more reliably (`81/90`, 90% vs. `66/90`, 73%), whereas on `11` capability-extension prompts that Plotly cannot express (such as grouped bars or boxplots), `Plotly` produces `0/33` charts while `Vega-Lite` completes `21/33` (64%). Together, the offline Ops Bench and the 43-scenario suite show that structured Galaxy plugins give the highest reliability when supported—provided the model respects typed JSON schemas—while a validated Vega-Lite tool covers custom statistical charts without collapsing into silent empty plots.
 
 ---
 
