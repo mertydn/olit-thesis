@@ -403,7 +403,7 @@ Table 4.1 lists the scenarios currently included in this chapter. As we build an
 | `vega-pathway-repair-dotplot` | 2 | European CSV2 format repair, `p.adjust` rename, `calculate` dot plot | Zebrafish thyroid ORA (Zenodo `11654577`) | [Notebook (3f55dec1)](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad) |
 | `vega-rnaseq-heatmap` | 4 | Pyodide variance/Z-score & hierarchical clustering, Vega-Lite diverging heatmap (`redblue` → `blueorange`) | Mouse mammary RNA-seq counts (`gtn_normalised_counts.tsv`, GSE60450 / Zenodo `2529926`) | [Notebook (eb600c34)](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5) |
 | `viz-kepler-disease-overlay-clusters-grid` | 3 | Multi-turn Kepler.gl overlay (`point` + `heatmap`), cluster aggregation, and 3D disparity grid across three basemaps | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | Local Galaxy (`@galaxyproject/kepler@0.0.4`) · [Earlier EU Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
-| `viz-igv-ngs-tracks` | 2 | Modality-only selection, 3-track IGV layering (`bam` + `bedgraph` + `vcf`), track styling, `hg19` locus | Overlapping `chr1` NGS fixtures (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`) | [Session (eval-viz-igv-ngs-tracks)](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2) |
+| `viz-igv-ngs-tracks` | 2 | Modality-only selection, 4-track IGV layering (`bam` + `bedgraph` + `vcf` + `gff3`), track styling, base-level `hg19` zoom | Overlapping `chr1` NGS fixtures (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`, `features.gff3`) | Local Galaxy (IGV) · [Earlier EU Session](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2) |
 | `viz-ngl-protein-styling` | 3 | Multi-turn NGL Viewer settings on white background (`cartoon` → transparent `surface` → `hydrophobicity` surface) | Bovine lactoperoxidase + paracetamol (`3PY4.pdb`) | Local Galaxy (`@galaxyproject/ngl@0.0.31`) · [Earlier EU Notebook (9fff4855)](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b) |
 
 *Table 4.1: Summary of selected visual analytics and browser-side data preparation evaluation scenarios.*
@@ -530,20 +530,23 @@ On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed
 
 ---
 
-#### 4.4.6 Scenario 6: Multi-Modal IGV NGS Track Layering and Styling (`viz-igv-ngs-tracks`)
+#### 4.4.6 Scenario 6: Multi-Modal IGV NGS Track Layering and Base-Level Zoom (`viz-igv-ngs-tracks`)
 
 **Overview:**  
-This two-turn IGV-only scenario tests whether Olit can identify three complementary genomic tracks across a mixed five-file history (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`, plus non-genomic distractors `peptide.pdb` and `health.csv`) without filename hints, layer them over an overlapping `chr1:12,850–13,219` region on `hg19`, and apply track-level styling.
+This two-turn IGV-only scenario tests whether Olit can identify four complementary genomic tracks across a mixed six-file history (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`, `features.gff3`, plus non-genomic distractors `peptide.pdb` and `health.csv`) without filename hints, layer them over an overlapping `chr1:12,850–13,219` region on `hg19`, apply track-level styling, and zoom down to base-pair resolution while keeping all tracks in a single saved visualization (`count: 1`).
 
 **Scenario Prompts:**
-- **Turn 1 (Alignments + Coverage on `hg19`):** Open the sequencing read alignments together with the coverage depth track in IGV on `hg19`, color the coverage track blue, and save the visualization.
-- **Turn 2 (Variant Overlay + Track Styling + Locus):** Add the variant calls to the same IGV visualization in `SQUISHED` display mode, colored red, named `"Called Variants"`, and zoom to `chr1:12,800–13,250` without losing the earlier tracks.
+- **Turn 1 (Alignments + Blue Coverage + Red `SQUISHED` Variants on `hg19`):** Open the sequencing read alignments in IGV on `hg19` at locus `chr1:12,800–13,250` together with the coverage depth track colored blue and the variant calls in `SQUISHED` display mode colored red and named `"Called Variants"`, and save the visualization.
+- **Turn 2 (Gene Annotations + Base-Level Zoom):** Add the gene annotations (`features.gff3`) to that same IGV visualization as another track colored green and named `"Genes"`, and zoom in further to `chr1:13,100–13,130` around the second variant (`chr1:13,116`) while keeping all earlier tracks intact.
 
 **Observed Results:**  
-On `usegalaxy.eu`, the scenario passed in `8/100` steps (`waited 202s`, `behavior: 1/1`, `artifacts: 1/1`, `budget: 1/1`, `errors: 0`; live session: [eval-viz-igv-ngs-tracks-galaxy-ai-2](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2)). Olit selected the three NGS files while ignoring `peptide.pdb` and `health.csv`, preserved all three tracks in a single saved IGV visualization (`count: 1`), and zoomed cleanly to `chr1:12,800–13,250` where the read alignments, `0–7×` coverage depth profile, and two SNPs (`chr1:12914` and `chr1:13116` over `DDX11L1`) overlap (Figure 4.9). Developing this scenario also exposed an upstream `igv.xml` vs. `igv.js` mismatch: Galaxy's `igv.xml` exposes `type="cnv"`, which `igv.js`'s track factory rejects with `"Could not determine track type for file"`, whereas `type="auto"` resolves `bedgraph` to `"wig"` cleanly.
+Against local Galaxy (building on our earlier `usegalaxy.eu` run: [eval-viz-igv-ngs-tracks-galaxy-ai-2](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2)), Olit selected all four NGS files while ignoring `peptide.pdb` and `health.csv` and updated a single saved IGV visualization in place (`count: 1`). Turn 1 rendered the stacked BAM read alignments, blue `0–7×` coverage profile, and red `SQUISHED` `"Called Variants"` track showing both SNPs (`chr1:12,914` and `chr1:13,116`) across `chr1:12,800–13,209` (Figure 4.9a). Turn 2 added the green `"Genes"` (`DDX11L1`) track and zoomed to `36 bp` base-pair resolution (`chr1:13,096–13,131`), aligning the individual reference nucleotides, gene annotation, red SNP bar at `chr1:13,116`, blue coverage depth (`0–6×`), and read-level base calls in one view (Figure 4.9b). Developing this scenario also exposed an upstream `igv.xml` vs. `igv.js` mismatch: Galaxy's `igv.xml` exposes `type="cnv"`, which `igv.js`'s track factory rejects with `"Could not determine track type for file"`, whereas `type="auto"` resolves `bedgraph` to `"wig"` cleanly.
 
-![Scenario 6: Multi-Modal IGV NGS View](figures/scenario6_igv_ngs_tracks.png)  
-*Figure 4.9: Saved IGV browser view on `hg19` (`chr1:12,800-13,250`, `451 bp`) layering `Called Variants` (red, `SQUISHED`), `Coverage Depth` (blue, `0–7`), and `Alignments` (`ngs_reads.bam`) over `DDX11L1` (`viz-igv-ngs-tracks`).*
+![Scenario 6A: IGV Alignments, Coverage, and Called Variants](figures/scenario6_igv_variants.png)  
+*Figure 4.9a: Turn 1 — Saved IGV browser view on `hg19` (`chr1:12,800–13,209`, `410 bp`) layering `Called Variants` (red, `SQUISHED`), `ngs_coverage.bedgraph` (blue, `0–7×`), and `ngs_reads.bam` alignments (`viz-igv-ngs-tracks`).*
+
+![Scenario 6B: IGV Base-Level Zoom with Green Genes Track](figures/scenario6_igv_genes_baselevel.png)  
+*Figure 4.9b: Turn 2 — Same saved IGV visualization updated in place with the green `Genes` (`DDX11L1`) track and zoomed to base-pair resolution (`chr1:13,096–13,131`, `36 bp`) around the SNP at `chr1:13,116`.*
 
 ---
 
