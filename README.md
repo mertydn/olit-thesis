@@ -1,4 +1,4 @@
-# AI-assisted Scientific Visualization in Galaxy
+# AI-assisted Visualizations in Galaxy using Orbit Lite
 
 **Master's Thesis Draft**  
 **Author:** Ali Mert Aydın  
