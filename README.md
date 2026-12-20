@@ -1,6 +1,6 @@
 <br>
 
-# <img src="figures/ufr_seal.png" alt="Seal of the University of Freiburg" height="100" align="right">AI-assisted Visualizations in Galaxy using Orbit Lite <br clear="right">
+# <img src="figures/ufr_seal.png" alt="Seal of the University of Freiburg" height="100" align="right">AI-Assisted Scientific Visualization in Galaxy Using Orbit Lite <br clear="right">
 
 December 2026
 
