@@ -1,11 +1,12 @@
-# AI-assisted Visualizations in Galaxy using Orbit Lite
+<br>
 
-**Master's Thesis Draft**  
-**Author:** Ali Mert Aydın  
-**Institution:** Universität Freiburg / Bioinformatics  
-**Date:** November 2026
+# <img src="figures/ufr_seal.png" alt="Seal of the University of Freiburg" height="100" align="right">AI-assisted Visualizations in Galaxy using Orbit Lite <br clear="right">
 
----
+December 2026
+
+**Ali Mert Aydın**<br>
+University of Freiburg<br>
+Master's Thesis in Computer Science
 
 ## Abstract
 
