@@ -402,7 +402,7 @@ Table 4.1 lists the scenarios currently included in this chapter. As we build an
 | `vega-enriched-world-happiness` | 4 | Pyodide external table join, Vega-Lite scatter/boxplot, Galaxy Plotly plugin | World Happiness 2019 (Zenodo `24507283`) + ISO-3166 | [Notebook (f7202936)](https://usegalaxy.eu/u/mert1907/p/notebook-f7202936-40fb-4d13-ae52-854fba9bd208) |
 | `vega-pathway-repair-dotplot` | 2 | European CSV2 format repair, `p.adjust` rename, `calculate` dot plot | Zebrafish thyroid ORA (Zenodo `11654577`) | [Notebook (3f55dec1)](https://usegalaxy.eu/u/mert1907/p/notebook-3f55dec1-3e68-490c-915c-f947115997ad) |
 | `vega-rnaseq-heatmap` | 4 | Pyodide variance/Z-score & hierarchical clustering, Vega-Lite diverging heatmap (`redblue` → `blueorange`) | Mouse mammary RNA-seq counts (`gtn_normalised_counts.tsv`, GSE60450 / Zenodo `2529926`) | [Notebook (eb600c34)](https://usegalaxy.eu/u/mert1907/p/notebook-eb600c34-778f-4f98-895b-dc14c72b9ce5) |
-| `viz-kepler-city-disease-map` | 1 | Geospatial plugin discovery and persistence (`save_visualization` with `kepler`, no `vega_dataset`) | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | [Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
+| `viz-kepler-disease-overlay-clusters-grid` | 3 | Multi-turn Kepler.gl overlay (`point` + `heatmap`), cluster aggregation, and 3D disparity grid across three basemaps | 2025 CDC PLACES 195-city extract (`cdc_places_cities_2025.geocsv`) | Local Galaxy (`@galaxyproject/kepler@0.0.4`) · [Earlier EU Notebook (9c0df50c)](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249) |
 | `viz-igv-ngs-tracks` | 2 | Modality-only selection, 3-track IGV layering (`bam` + `bedgraph` + `vcf`), track styling, `hg19` locus | Overlapping `chr1` NGS fixtures (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`) | [Session (eval-viz-igv-ngs-tracks)](https://usegalaxy.eu/u/mert1907/v/eval-viz-igv-ngs-tracks-galaxy-ai-2) |
 | `viz-ngl-protein-styling` | 3 | Multi-turn NGL Viewer settings on white background (`cartoon` → transparent `surface` → `hydrophobicity` surface) | Bovine lactoperoxidase + paracetamol (`3PY4.pdb`) | Local Galaxy (`@galaxyproject/ngl@0.0.31`) · [Earlier EU Notebook (9fff4855)](https://usegalaxy.eu/u/mert1907/p/notebook-9fff4855-9715-4655-a8c2-0812f344814b) |
 
@@ -506,19 +506,27 @@ On `usegalaxy.eu` (live Notebook: [notebook-eb600c34](https://usegalaxy.eu/u/mer
 
 ---
 
-#### 4.4.5 Scenario 5: City Disease Map with Kepler.gl (`viz-kepler-city-disease-map`)
+#### 4.4.5 Scenario 5: Multi-Turn City Disease Maps with Kepler.gl (`viz-kepler-disease-overlay-clusters-grid`)
 
 **Overview:**  
-This single-turn scenario checks if Olit picks a built-in Galaxy map plugin instead of trying to draw a Vega-Lite chart. The input (`cdc_places_cities_2025.geocsv`) is a 195-city table from the 2025 CDC PLACES dataset with latitude and longitude columns. Since the file is already a `geocsv` dataset, Olit should find Galaxy's `kepler` plugin and save the map.
+This three-turn scenario expands our initial single-turn geospatial check (`viz-kepler-city-disease-map`) into a multi-turn Kepler.gl progression on the 195-city 2025 CDC PLACES extract (`cdc_places_cities_2025.geocsv`). Rather than drawing a Vega-Lite chart, Olit must use Galaxy's `kepler` plugin and update a single saved map in place (`count: 1`) across three distinct visual forms, statistical aggregations, color scales, and basemaps.
 
 **Scenario Prompts:**
-- **Turn 1:** *"In this history, visualize the city disease dataset on a map using Kepler.gl and save it so I can come back to it later."*
+- **Turn 1 (Two-Layer Overlay on Dark Matter):** Build a two-layer Kepler.gl map on the Dark Matter basemap with a `Cities` point layer on top (colored by hypertension prevalence on the `YlOrRd` palette, radius `6`) above a semi-transparent `COPD Density` heatmap (weighted by COPD prevalence, radius `45`, opacity `0.65`, `Global Warming` palette), configure custom hover tooltip fields for city, state, COPD, and hypertension, and save it.
+- **Turn 2 (Regional Clusters on Positron):** Update the same map to replace both layers with a single `Peak Depression Clusters` layer (`75 px` radius) colored by each cluster's maximum depression prevalence on the `YlOrRd` scale over the light `Positron` basemap.
+- **Turn 3 (3D Disparity Grid on Voyager):** Update the same map to an `80 km` 3D square `Stroke Disparity Grid` with summed total population for column height, within-cell standard deviation of stroke prevalence for color on the `PuOr` diverging scale, height scale `75`, a `45°` tilted view centered on the U.S. East Coast (`latitude 37`, `longitude -80`, `zoom 5`), and the `Voyager` basemap.
 
-**Observed Results & Visual Artifact:**  
-On `usegalaxy.eu` (live Notebook: [notebook-9c0df50c](https://usegalaxy.eu/u/mert1907/p/notebook-9c0df50c-c652-44c1-ac0e-e72243e45249)), Olit skipped Vega-Lite and called `save_visualization` with Galaxy's `kepler` plugin on `cdc_places_cities_2025.geocsv`, saving a permanent visualization (`City Disease Dataset Map`, ID `c98297b038a2ff87`) and embedding it with dataset and map links in the Notebook. The interactive Kepler.gl map (Figure 4.8) plots all 195 US cities by `latitude` and `longitude` on a dark US basemap, coloring each city point by diabetes prevalence (`diabetes_adjprev`, `6.7` to `18.3`) on a 6-step quantile scale with hover details for state, city, population, and rate.
+**Observed Results & Visual Artifacts:**  
+On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed all three turns in a single multi-turn session while updating the same saved Kepler.gl visualization in place (`count: 1`) without calling `vega_dataset`. Turn 1 layered hypertension-colored city points (`23.3`–`47.7`) cleanly over the COPD density heatmap on Dark Matter with exact column names in the hover tooltip (Figure 4.8a). Turn 2 switched to proportional regional clusters on Positron, highlighting peak depression hotspots (`15.3`–`31.7`) in dark red across the Midwest, Southeast, and Pacific Northwest (Figure 4.8b). Turn 3 rebuilt the map as a tilted `80 km` 3D grid over the U.S. East Coast on Voyager, pairing summed population column heights with within-cell stroke disparity (`0`–`0.9866` on `PuOr`), where the New York/New Jersey metropolitan cell stands out in both population height and local variance (Figure 4.8c).
 
-![Scenario 5: City Disease Map in Kepler.gl](figures/scenario5_kepler_map.png)  
-*Figure 4.8: Saved Kepler.gl map of 195 US cities colored by diabetes prevalence (`viz-kepler-city-disease-map`).*
+![Scenario 5A: Two-Layer Cities and COPD Heatmap Overlay in Kepler.gl](figures/scenario5_kepler_overlay.png)  
+*Figure 4.8a: Turn 1 — Saved Kepler.gl two-layer overlay on Dark Matter pairing hypertension-colored city points (`bphigh_adjprev`, `23.3`–`47.7`) over a COPD density heatmap (`copd_adjprev`) (`viz-kepler-disease-overlay-clusters-grid`).*
+
+![Scenario 5B: Regional Peak Depression Clusters in Kepler.gl](figures/scenario5_kepler_clusters.png)  
+*Figure 4.8b: Turn 2 — Same saved Kepler.gl map updated in place to `Peak Depression Clusters` (`75 px` radius) colored by maximum depression prevalence (`15.3`–`31.7`, `YlOrRd`) on the light Positron basemap.*
+
+![Scenario 5C: 3D Stroke Disparity Grid over the U.S. East Coast in Kepler.gl](figures/scenario5_kepler_grid3d.png)  
+*Figure 4.8c: Turn 3 — Same saved Kepler.gl map updated in place to an `80 km` 3D `Stroke Disparity Grid` on Voyager tilted at `45°` over the U.S. East Coast, encoding summed population as height and within-cell stroke standard deviation (`0`–`0.9866`, `PuOr`) as color.*
 
 ---
 
@@ -552,13 +560,13 @@ This three-turn NGL-only scenario tests whether Olit can configure NGL Viewer's 
 **Observed Results:**  
 Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 4.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: "true"`) while keeping the white background and `high` quality (Figure 4.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 4.10c). Earlier testing of this scenario on `usegalaxy.eu` (`galaxy-ai`) also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 4.7 and Table 4.4).
 
-![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/nglturn1.png)  
+![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_cartoon.png)  
 *Figure 4.10a: Turn 1 — Saved NGL Viewer rendering of `3PY4.pdb` in `cartoon` mode colored by secondary structure on a white background at `high` quality with spin disabled (`viz-ngl-protein-styling`).*
 
-![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/nglturn2.gif)  
+![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/scenario7_ngl_surface_chain.gif)  
 *Figure 4.10b: Turn 2 — Same saved NGL visualization updated in place to the `BU1` biological assembly as a transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, colored by chain, `spin: true`) on a white background.*
 
-![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/nglturn3.gif)  
+![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/scenario7_ngl_surface_hydrophobicity.gif)  
 *Figure 4.10c: Turn 3 — Same saved NGL visualization updated in place to color the transparent molecular `surface` by `hydrophobicity` while preserving all earlier settings.*
 
 ---
