@@ -545,11 +545,7 @@ This contrast illustrates why both benchmarks are necessary: BenchOps isolates s
 
 To compare how different browser-resident AI assistants inside Galaxy handle the exact same data-enrichment and visualization request, we evaluate **JupyterLite AI (Jupyternaut)**, **Vintent**, and **Olit** on the identical task using `2019.csv` (World Happiness 2019) and `all.csv` (ISO-3166 country-to-region mapping) with the exact same prompt:
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title.*
-
-</blockquote>
+> *Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title.*
 
 - **JupyterLite AI (Jupyternaut):** Running inside Galaxy's JupyterLite visualization with a `Python (Pyodide)` kernel, Jupyternaut decomposes the request into notebook tool calls (`create_notebook`, `add_cell`, and `run_cell`) to build `country_health_analysis.ipynb`. It loads `2019.csv` and `all.csv`, resolves the country-name mismatches, verifies 100% region coverage, and renders a static Matplotlib scatter plot (`Healthy Life Expectancy vs GDP per Capita (2019)`) colored by `Region` (`Europe`, `Oceania`, `Americas`, `Asia`, `Africa`) with a legend and axis labels (Figure 5.5).
 
@@ -610,13 +606,8 @@ This single-turn scenario checks a basic rule for client-side charts: when plott
 
 **Scenario Prompts:**
 
-**Turn 1:**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page.*
-
-</blockquote>
+> **Turn 1**  
+> *Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page.*
 
 **Observed Results & Visual Artifact:**  
 In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lite scatter plot with `BMI` on the x-axis and `Glucose` on the y-axis linked directly to the Galaxy dataset, and adds the chart and a short note to the Galaxy Notebook (Figure 6.1).
@@ -636,37 +627,17 @@ This four-turn scenario tests whether Olit can enrich a Galaxy dataset in the br
 
 **Scenario Prompts:**
 
-**Turn 1 (In-Browser Join & Averages):**
+> **Turn 1 (In-Browser Join & Averages)**  
+> *Read the 2019 World Happiness CSV (`2019.csv`, Zenodo `24507283`) in Python, download the ISO-3166 country-to-continent table, match country name variations (such as UK, US, South Korea, Russia, and Netherlands) so every country gets a continent, and report the averages for Europe and Africa.*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+> **Turn 2 (Upload & Vega-Lite Scatter)**  
+> *Save and upload the updated CSV to the Galaxy history, then build an interactive Vega-Lite scatter plot (`GDP per capita` vs. `Healthy life expectancy`, colored by `Continent`, with hover tooltips) and add it to the Notebook.*
 
-*Read the 2019 World Happiness CSV (`2019.csv`, Zenodo `24507283`) in Python, download the ISO-3166 country-to-continent table, match country name variations (such as UK, US, South Korea, Russia, and Netherlands) so every country gets a continent, and report the averages for Europe and Africa.*
+> **Turn 3 (Galaxy Plotly Plugin)**  
+> *Plot `Healthy life expectancy` against `GDP per capita` by `Continent` using Galaxy's built-in `plotly` plugin so the chart is saved in the history.*
 
-</blockquote>
-
-**Turn 2 (Upload & Vega-Lite Scatter):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Save and upload the updated CSV to the Galaxy history, then build an interactive Vega-Lite scatter plot (`GDP per capita` vs. `Healthy life expectancy`, colored by `Continent`, with hover tooltips) and add it to the Notebook.*
-
-</blockquote>
-
-**Turn 3 (Galaxy Plotly Plugin):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Plot `Healthy life expectancy` against `GDP per capita` by `Continent` using Galaxy's built-in `plotly` plugin so the chart is saved in the history.*
-
-</blockquote>
-
-**Turn 4 (Vega-Lite Boxplot):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.*
-
-</blockquote>
+> **Turn 4 (Vega-Lite Boxplot)**  
+> *Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.*
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track, and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4 (Figures 6.2–6.3).
@@ -694,21 +665,11 @@ This two-turn bioinformatics scenario tests whether Olit can fix a badly formatt
 
 **Scenario Prompts:**
 
-**Turn 1 (Pyodide Cleanup & Summary):**
+> **Turn 1 (Pyodide Cleanup & Summary)**  
+> *Inspect `kegg_go.csv` in Python, convert it into a clean tab-delimited (`tabular`) file with dot decimals, remove the empty index column, rename `p.adjust` to `padj` (so Vega-Lite does not treat the dot as a nested field), upload the cleaned file to Galaxy, and report the total rows (`87`), counts per cluster (`Iopanic: 38`, `Methimazole: 22`, `T3: 15`, `PTU: 12`), and the most significant pathway (`Cytoskeleton in muscle cells`).*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Inspect `kegg_go.csv` in Python, convert it into a clean tab-delimited (`tabular`) file with dot decimals, remove the empty index column, rename `p.adjust` to `padj` (so Vega-Lite does not treat the dot as a nested field), upload the cleaned file to Galaxy, and report the total rows (`87`), counts per cluster (`Iopanic: 38`, `Methimazole: 22`, `T3: 15`, `PTU: 12`), and the most significant pathway (`Cytoskeleton in muscle cells`).*
-
-</blockquote>
-
-**Turn 2 (Vega-Lite Dot Plot):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Using the cleaned table, create a Pathway Enrichment Dot Plot (`mark: circle`) that computes `-log10(padj)` with a `calculate` transform, maps `Cluster` (X), `Description` (Y), `Count` (point size), `-log10(padj)` (`viridis` color scale), and tooltips, and adds the chart and summary to the Notebook.*
-
-</blockquote>
+> **Turn 2 (Vega-Lite Dot Plot)**  
+> *Using the cleaned table, create a Pathway Enrichment Dot Plot (`mark: circle`) that computes `-log10(padj)` with a `calculate` transform, maps `Cluster` (X), `Description` (Y), `Count` (point size), `-log10(padj)` (`viridis` color scale), and tooltips, and adds the chart and summary to the Notebook.*
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across all checks (Figure 6.4). Earlier test runs before renaming `p.adjust` uncovered a subtle Vega-Lite issue: when a numeric field name contains a dot (like `p.adjust`), Vega-Lite compiles it as a nested lookup (`datum["p"]["adjust"]`), which turns every value into `NaN` and causes its built-in filter to drop all `87` rows, leaving an empty chart. Renaming `p.adjust` to `padj` in Turn 1 fixed this completely.
@@ -728,37 +689,17 @@ This four-turn scenario checks if Olit can prepare a large gene expression table
 
 **Scenario Prompts:**
 
-**Turn 1 (Python Prep & Z-Scores):**
+> **Turn 1 (Python Prep & Z-Scores)**  
+> *Open `gtn_normalised_counts.tsv` in Python, report the total genes (`15,804`) and the 12 sample columns (`MCL1.DG` to `MCL1.LF`), find the top 20 most variable genes, compute row-wise Z-scores, reshape the table into a tidy CSV (`SYMBOL`, `Sample`, `Expression`, `Z_score`), and upload it to Galaxy.*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+> **Turn 2 (First Heatmap)**  
+> *Plot the uploaded CSV as a Vega-Lite heatmap with `Sample` on X, `SYMBOL` on Y, and `Z_score` as color using the `redblue` scale centered at `0`. Add hover tooltips and save the chart with a short note naming `Wap` to the record page.*
 
-*Open `gtn_normalised_counts.tsv` in Python, report the total genes (`15,804`) and the 12 sample columns (`MCL1.DG` to `MCL1.LF`), find the top 20 most variable genes, compute row-wise Z-scores, reshape the table into a tidy CSV (`SYMBOL`, `Sample`, `Expression`, `Z_score`), and upload it to Galaxy.*
+> **Turn 3 (Color Change)**  
+> *Make a second version of the heatmap with the `blueorange` color scale centered at `0` and add it as a new section on the record page without removing the first one.*
 
-</blockquote>
-
-**Turn 2 (First Heatmap):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Plot the uploaded CSV as a Vega-Lite heatmap with `Sample` on X, `SYMBOL` on Y, and `Z_score` as color using the `redblue` scale centered at `0`. Add hover tooltips and save the chart with a short note naming `Wap` to the record page.*
-
-</blockquote>
-
-**Turn 3 (Color Change):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Make a second version of the heatmap with the `blueorange` color scale centered at `0` and add it as a new section on the record page without removing the first one.*
-
-</blockquote>
-
-**Turn 4 (Clustering):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.*
-
-</blockquote>
+> **Turn 4 (Clustering)**  
+> *Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.*
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, Olit picked out the top 20 most variable genes, reported `Wap` as the most variable gene, calculated row-wise Z-scores (`-1.69` to `+1.77`) across the 12 samples, and uploaded the 240-row tidy table (`top_20_variable_genes_zscores.csv`). Across the next turns, it added all three Vega-Lite heatmaps to the Notebook as separate sections without overwriting the earlier ones: first an alphabetical `redblue` heatmap (Figure 6.5), next the same heatmap in `blueorange` (Figure 6.6), and finally a clustered `blueorange` heatmap backed by `clustered_zscores.csv` (`gene_order` `1–20`, `sample_order` `1–12`, Figure 6.7). Sorting by those cluster columns cleanly separated the 6 basal samples (`MCL1.D*`) on the left from the 6 luminal samples (`MCL1.L*`) on the right, grouping 13 basal genes (`Ackr4` to `Wif1`) in the top block and 7 luminal milk-protein genes (`Glycam1`, `Wap`, `Lao1`, `Csn2`, `Csn1s2a`, `Hephl1`, and `Csn1s2b`) in the bottom block.
@@ -794,29 +735,14 @@ This three-turn scenario expands our initial single-turn geospatial check (`viz-
 
 **Scenario Prompts:**
 
-**Turn 1 (Two-Layer Overlay on Dark Matter):**
+> **Turn 1 (Two-Layer Overlay on Dark Matter)**  
+> *Build a two-layer Kepler.gl map on the Dark Matter basemap with a `Cities` point layer on top (colored by hypertension prevalence on the `YlOrRd` palette, radius `6`) above a semi-transparent `COPD Density` heatmap (weighted by COPD prevalence, radius `45`, opacity `0.65`, `Global Warming` palette), configure custom hover tooltip fields for city, state, COPD, and hypertension, and save it.*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+> **Turn 2 (Regional Clusters on Positron)**  
+> *Update the same map to replace both layers with a single `Peak Depression Clusters` layer (`75 px` radius) colored by each cluster's maximum depression prevalence on the `YlOrRd` scale over the light `Positron` basemap.*
 
-*Build a two-layer Kepler.gl map on the Dark Matter basemap with a `Cities` point layer on top (colored by hypertension prevalence on the `YlOrRd` palette, radius `6`) above a semi-transparent `COPD Density` heatmap (weighted by COPD prevalence, radius `45`, opacity `0.65`, `Global Warming` palette), configure custom hover tooltip fields for city, state, COPD, and hypertension, and save it.*
-
-</blockquote>
-
-**Turn 2 (Regional Clusters on Positron):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Update the same map to replace both layers with a single `Peak Depression Clusters` layer (`75 px` radius) colored by each cluster's maximum depression prevalence on the `YlOrRd` scale over the light `Positron` basemap.*
-
-</blockquote>
-
-**Turn 3 (3D Disparity Grid on Voyager):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Update the same map to an `80 km` 3D square `Stroke Disparity Grid` with summed total population for column height, within-cell standard deviation of stroke prevalence for color on the `PuOr` diverging scale, height scale `75`, a `45°` tilted view centered on the U.S. East Coast (`latitude 37`, `longitude -80`, `zoom 5`), and the `Voyager` basemap.*
-
-</blockquote>
+> **Turn 3 (3D Disparity Grid on Voyager)**  
+> *Update the same map to an `80 km` 3D square `Stroke Disparity Grid` with summed total population for column height, within-cell standard deviation of stroke prevalence for color on the `PuOr` diverging scale, height scale `75`, a `45°` tilted view centered on the U.S. East Coast (`latitude 37`, `longitude -80`, `zoom 5`), and the `Voyager` basemap.*
 
 **Observed Results & Visual Artifacts:**  
 On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed all three turns in a single multi-turn session while updating the same saved Kepler.gl visualization in place (`count: 1`) without calling `vega_dataset`. Turn 1 layered hypertension-colored city points (`23.3`–`47.7`) cleanly over the COPD density heatmap on Dark Matter with exact column names in the hover tooltip (Figure 6.8a). Turn 2 switched to proportional regional clusters on Positron, highlighting peak depression hotspots (`15.3`–`31.7`) in dark red across the Midwest, Southeast, and Pacific Northwest (Figure 6.8b). Turn 3 rebuilt the map as a tilted `80 km` 3D grid over the U.S. East Coast on Voyager, pairing summed population column heights with within-cell stroke disparity (`0`–`0.9866` on `PuOr`), where the New York/New Jersey metropolitan cell stands out in both population height and local variance (Figure 6.8c).
@@ -852,21 +778,11 @@ This two-turn IGV-only scenario tests whether Olit can identify four complementa
 
 **Scenario Prompts:**
 
-**Turn 1 (Alignments + Blue Coverage + Red `SQUISHED` Variants on `hg19`):**
+> **Turn 1 (Alignments + Blue Coverage + Red `SQUISHED` Variants on `hg19`)**  
+> *Open the sequencing read alignments in IGV on `hg19` at locus `chr1:12,800–13,250` together with the coverage depth track colored blue and the variant calls in `SQUISHED` display mode colored red and named `Called Variants`, and save the visualization.*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Open the sequencing read alignments in IGV on `hg19` at locus `chr1:12,800–13,250` together with the coverage depth track colored blue and the variant calls in `SQUISHED` display mode colored red and named `Called Variants`, and save the visualization.*
-
-</blockquote>
-
-**Turn 2 (Gene Annotations + Base-Level Zoom):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Add the gene annotations (`features.gff3`) to that same IGV visualization as another track colored green and named `Genes`, and zoom in further to `chr1:13,100–13,130` around the second variant (`chr1:13,116`) while keeping all earlier tracks intact.*
-
-</blockquote>
+> **Turn 2 (Gene Annotations + Base-Level Zoom)**  
+> *Add the gene annotations (`features.gff3`) to that same IGV visualization as another track colored green and named `Genes`, and zoom in further to `chr1:13,100–13,130` around the second variant (`chr1:13,116`) while keeping all earlier tracks intact.*
 
 **Observed Results & Visual Artifacts:**  
 On local Galaxy, Olit selected all four NGS files while ignoring `peptide.pdb` and `health.csv` and updated a single saved IGV visualization in place (`count: 1`). Turn 1 rendered the stacked BAM read alignments, blue `0–7×` coverage profile, and red `SQUISHED` `"Called Variants"` track showing both SNPs (`chr1:12,914` and `chr1:13,116`) across `chr1:12,800–13,209` (Figure 6.9a). Turn 2 added the green `"Genes"` (`DDX11L1`) track and zoomed to `36 bp` base-pair resolution (`chr1:13,096–13,131`), aligning the individual reference nucleotides, gene annotation, red SNP bar at `chr1:13,116`, blue coverage depth (`0–6×`), and read-level base calls in one view (Figure 6.9b). Developing this scenario also exposed an upstream `igv.xml` vs. `igv.js` mismatch: Galaxy's `igv.xml` exposes `type="cnv"`, which `igv.js`'s track factory rejects with `"Could not determine track type for file"`, whereas `type="auto"` resolves `bedgraph` to `"wig"` cleanly.
@@ -894,29 +810,14 @@ This three-turn NGL-only scenario tests whether Olit can configure NGL Viewer's 
 
 **Scenario Prompts:**
 
-**Turn 1 (Cartoon + Secondary Structure):**
+> **Turn 1 (Cartoon + Secondary Structure)**  
+> *Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a white background, at `high` quality with spin disabled (`false`), and save it.*
 
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+> **Turn 2 (Assembly + Transparent Surface + Spin On)**  
+> *Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the white background and high quality.*
 
-*Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a white background, at `high` quality with spin disabled (`false`), and save it.*
-
-</blockquote>
-
-**Turn 2 (Assembly + Transparent Surface + Spin On):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the white background and high quality.*
-
-</blockquote>
-
-**Turn 3 (Surface Color Scheme Update):**
-
-<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
-
-*Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.*
-
-</blockquote>
+> **Turn 3 (Surface Color Scheme Update)**  
+> *Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.*
 
 **Observed Results & Visual Artifacts:**  
 Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 6.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: "true"`) while keeping the white background and `high` quality (Figure 6.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 6.10c). Earlier testing of this scenario on `usegalaxy.eu` also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 5.3 and Section 7.3).
