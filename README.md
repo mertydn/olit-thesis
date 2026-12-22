@@ -114,7 +114,9 @@ This thesis examines how visualization agent tools within Orbit—evaluated in i
 
 Driven by this premise, the primary research question is:
 
-> *"How reliably can AI visualization agent tools—combining declarative client-side charting, Galaxy visualization plugins, and in-browser data preparation—analyze and visualize scientific datasets in Galaxy, and what failure modes and design boundaries emerge from systematic evaluation?"*
+<p align="center">
+  <strong><sup>“</sup></strong> <em>How reliably can AI visualization agent tools—combining declarative client-side charting, Galaxy visualization plugins, and in-browser data preparation—analyze and visualize scientific datasets in Galaxy, and what failure modes and design boundaries emerge from systematic evaluation?</em> <strong><sub>„</sub></strong>
+</p>
 
 To answer this question, the study is structured across three phases. First, we examine the browser runtime (Olit)—inspired by JupyterLite AI—where the agent uses the user's Galaxy session as its operating system and runs lightweight Python locally via Pyodide without installation. Second, we benchmark the isolated visualization operations (**BenchOps**) across three models to measure plugin selection, structured Galaxy plugin configuration, help-text sensitivity, and Vega-Lite tool design ablations. Finally, we evaluate full multi-turn workflows across a 43-scenario end-to-end suite, a cross-agent comparison (JupyterLite AI, Vintent, and Olit), and seven detailed scenario case studies.
 
@@ -256,17 +258,25 @@ Autonomous scientific agents interact with sensitive biological datasets and sha
 
 Galaxy AI centers on a single agent—**Orbit**—running either on Linux (**Orbit**) or inside the user's browser within Galaxy (**Olit**). Figure 3.1 outlines this macro-level topology, separating shared components (Galaxy core, `@galaxyproject/galaxy-ops`, Orbit's agent core, shared skills, and visualization tools) from runtime-specific environments and the evaluation harness.
 
+<div align="center">
+
 ![Galaxy AI Ecosystem Architecture](figures/arch_ecosystem.svg)
 
 *Figure 3.1: Macro-level architecture of the Galaxy AI ecosystem, illustrating Orbit's shared agent core running in both the Linux runtime (Orbit) and the browser runtime (Olit).*
+
+</div>
 
 #### 3.1.1 Delivery Model and Browser-Specific Extensions
 
 Olit is delivered as a standard Galaxy visualization plugin built on `galaxy-charts`, loading directly inside the Galaxy web interface from any history or dataset without standalone services or local setup. Inside the browser, Olit decouples the UI shell from the background worker and layers browser-specific capabilities over the unmodified Orbit core (Figure 3.2):
 
+<div align="center">
+
 ![Internal Layout of Olit's Browser Runtime](figures/olit_browser_runtime.svg)
 
 *Figure 3.2: Internal layout of Olit's browser runtime over remote Galaxy infrastructure.*
+
+</div>
 
 The browser runtime is split into two main parts:
 
@@ -313,9 +323,13 @@ To keep analyses reproducible, whenever a chart requires multi-file joins, forma
 
 There is a basic trade-off in scientific plotting between how much structure a tool enforces and how much flexibility it gives the user. Figure 3.3 lays out four common levels as a horizontal triangle, going from the most structured option on the right tip to free-form Python code on the wide left side.
 
+<div align="center">
+
 ![Visualization Structure vs. Flexibility Spectrum](figures/viz_structure_spectrum.svg)
 
 *Figure 3.3: Four visualization levels arranged from free-form Python plotting on the left to fixed Galaxy Charts JSON on the right. Olit uses Tiers 1 and 2.*
+
+</div>
 
 1. **Tier 1: Galaxy Charts JSON (`save_visualization`):** At the right tip are Galaxy's built-in display plugins such as Plotly, Kepler.gl, IGV, and NGL. Each plugin only accepts a fixed set of JSON parameters defined in its XML file. You can only change the settings the plugin supports, so flexibility is limited, but every chart is checked against a known schema, saved in Galaxy, and works out of the box for specialized formats like genomic tracks, 3D structures, and maps.
 2. **Tier 2: Single-Dataset Vega-Lite (`vega_dataset`):** Moving one step left, `vega_dataset` lets the agent build custom charts (scatter plots, grouped boxplots, dot plots, heatmaps) from one Galaxy table (`CSV`, `TSV`, or `Tabular`). It gives much more layout freedom than fixed plugins without needing custom plotting scripts, while keeping the chart tied directly to a single history dataset.
@@ -330,9 +344,13 @@ In principle, an architecture can always shift from right to left (moving from s
 
 Figure 3.4 illustrates the session lifecycle and resumption workflow in Olit.
 
+<div align="center">
+
 ![Session Lifecycle and Resumption Workflow in Olit](figures/session_lifecycle.svg)
 
 *Figure 3.4: Session lifecycle and resumption workflow in Olit.*
+
+</div>
 
 Because the browser runtime owns the agent execution state, Olit combines local OPFS/SQLite recovery across browser refreshes with cross-device portability: users can serialize an active session into a persistent Galaxy Visualization object so interactive analytical sessions can be reopened or shared across machines.
 
@@ -366,11 +384,21 @@ Table 4.1 and Figures 4.1–4.2 summarize the production BenchOps runs across si
 
 *Table 4.1: Production BenchOps pass rates across three models (3 runs per case, 2026-12-17). Fractions in parentheses show cases solved in at least one of the three runs.*
 
-![BenchOps Pass Rates Across Three Models](figures/bench/bench.svg)  
+<div align="center">
+
+![BenchOps Pass Rates Across Three Models](figures/bench/bench.svg)
+
 *Figure 4.1: Production BenchOps pass rates with 95% confidence intervals across `gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b` (3 runs per case).*
 
-![BenchOps Cases Solved at Least Once](figures/bench/solved.svg)  
+</div>
+
+<div align="center">
+
+![BenchOps Cases Solved at Least Once](figures/bench/solved.svg)
+
 *Figure 4.2: Share of cases solved in at least one of three runs per bench and model.*
+
+</div>
 
 Four empirical findings stand out across all three models:
 
@@ -383,13 +411,23 @@ Four empirical findings stand out across all three models:
 
 BenchOps also measures how strongly models depend on the prose and parameter contracts inside Galaxy plugin XML definitions. Figure 4.3 compares each XML plugin with its full help descriptions (`full`) against the same plugin with all help descriptions stripped (`none`). Help texts deliver the clearest gain on **Kepler.gl**, the largest and most complex plugin (`+5 pp` on `qwen-3.8-27b`, 95% CI excluding zero; `+5 pp` on `gpt-oss-120b`; `+0 pp` on `gemma-4-31b-it`), while smaller plugins (`Plotly`, `IGV`, `NGL`) show modest differences whose intervals cross zero.
 
-![Effect of Plugin XML Help Text](figures/bench/help.svg)  
+<div align="center">
+
+![Effect of Plugin XML Help Text](figures/bench/help.svg)
+
 *Figure 4.3: Paired difference in pass rate (with help text minus without help text, 95% CI) across the four XML plugin benches.*
+
+</div>
 
 Beyond help prose, BenchOps exposes subtle bugs in how plugin inputs are described to the model. Previously, Olit's plugin details tool described dataset inputs such as IGV's genome as a plain string ID rather than a structured dataset object. While `gpt-oss-120b` and `qwen-3.8-27b` inferred the expected structure on their own, `gemma-4-31b-it` followed the misleading description literally and failed. Fixing the input description raised `gemma-4-31b-it`'s IGV pass rate by **+38 pp** with help texts and **+43 pp** without help texts (Figure 4.4), without hurting the other models.
 
-![Effect of Fixing IGV Data Input Descriptions](figures/bench/comparison.svg)  
+<div align="center">
+
+![Effect of Fixing IGV Data Input Descriptions](figures/bench/comparison.svg)
+
 *Figure 4.4: Change in IGV pass rate after fixing how Olit describes structured dataset inputs to the model.*
+
+</div>
 
 ### 4.4 Vega-Lite Tool Design Ablations and Failure Breakdown
 
@@ -401,8 +439,13 @@ Because Tier 2 Vega-Lite is far more open-ended than Tier 1 XML plugins, the des
 
 Production Olit combines all three (**Controlled, Validated, Verified**). Removing all three (**Unassisted, Unvalidated, Unverified**) drops pass rates sharply on every model: **−22 pp** on `gemma-4-31b-it` (`67% → 45%`), **−14 pp** on `gpt-oss-120b` (`63% → 50%`), and **−18 pp** on `qwen-3.8-27b` (`53% → 35%`), with every 95% confidence interval strictly below zero (Figure 4.5).
 
-![Vega-Lite Tool Design Ablations vs. Production](figures/bench/variants.svg)  
+<div align="center">
+
+![Vega-Lite Tool Design Ablations vs. Production](figures/bench/variants.svg)
+
 *Figure 4.5: Pass rates and paired percentage-point changes against Production (`Controlled, Validated, Verified`) across simpler Vega-Lite tool designs (`94` single-dataset cases, 3 runs each).*
+
+</div>
 
 Figure 4.6 breaks down *why* the unguarded variants fail. Every run falls into one of six mutually exclusive outcomes:
 
@@ -415,8 +458,13 @@ Figure 4.6 breaks down *why* the unguarded variants fail. Every run falls into o
 
 Without Olit's controlled data loading and validation checks, models routinely emit specifications that silently render **empty charts** (`95` of `282` runs on `gemma-4-31b-it`, `78` on `gpt-oss-120b`, and `133` on `qwen-3.8-27b`). In Production, silent empty charts collapse to `2`, `4`, and `17` runs respectively: broken column names and uncompilable specifications are caught up front rather than producing blank plots. By contrast, `other data` remains roughly constant across designs because choosing the wrong axis, filter, or aggregation is a reasoning error rather than a schema or data-loading bug.
 
-![Vega-Lite Failure Breakdown Across Designs](figures/bench/failures.svg)  
+<div align="center">
+
+![Vega-Lite Failure Breakdown Across Designs](figures/bench/failures.svg)
+
 *Figure 4.6: Breakdown of Vega-Lite outcomes (`passed`, `other data`, `empty`, `rejected`, `declined`, `other failure`) across all eight tool designs and three models (`282` runs each).*
+
+</div>
 
 ---
 
@@ -436,14 +484,29 @@ The expanded end-to-end suite comprises **43 visualization scenarios** spanning 
 
 Figures 5.1–5.3 report the end-to-end scenario pass rates, cases solved in at least one of three runs, and median model requests per passing run across the 43-scenario suite.
 
-![End-to-End Scenario Success Rate by Model](figures/bench/scenario_rates.svg)  
+<div align="center">
+
+![End-to-End Scenario Success Rate by Model](figures/bench/scenario_rates.svg)
+
 *Figure 5.1: End-to-end scenario pass rates with 95% confidence intervals across `gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b` (`43` scenarios, `3` runs each).*
 
-![End-to-End Scenarios Solved at Least Once](figures/bench/scenario.svg)  
+</div>
+
+<div align="center">
+
+![End-to-End Scenarios Solved at Least Once](figures/bench/scenario.svg)
+
 *Figure 5.2: Scenarios solved in at least one of three runs per family and model (`43` scenarios total).*
 
-![Model Requests per Passing Scenario Run](figures/bench/scenario_exchanges.svg)  
+</div>
+
+<div align="center">
+
+![Model Requests per Passing Scenario Run](figures/bench/scenario_exchanges.svg)
+
 *Figure 5.3: Median number of model requests per passing scenario run (with interquartile range). Failed runs are omitted.*
+
+</div>
 
 Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pass rate, **41/43** scenarios solved, including `15/15` on Kepler.gl, `4/4` on IGV, `2/2` on NGL, and `9/10` on Vega-Lite), though it requires more model exchanges per passing run (median `7` vs. `5` on `gpt-oss-120b` and `6` on `gemma-4-31b-it`). `gpt-oss-120b` solves **36/43** scenarios (**67%** pass rate, `0` timeouts), while `gemma-4-31b-it` solves **24/43** scenarios (**50%** pass rate). Notably, `gemma-4-31b-it` performs strongly on IGV (`4/4`, 100%), plugin selection (`4/4`, 100%), and Vega-Lite (`8/10`, 73% pass—ahead of `gpt-oss-120b`'s 50%), yet drops sharply on Kepler.gl (`4/15`, 18%) and NGL (`0/2`, 0%).
 
@@ -451,8 +514,13 @@ Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pas
 
 Comparing Chapter 4 (BenchOps) with Section 5.2 reveals a striking gap: `gemma-4-31b-it` scored **88%** on Kepler.gl and **78%** on NGL in single-turn BenchOps, yet fell to **18%** on Kepler.gl and **0%** on NGL in full end-to-end scenarios. Figure 5.4 and Tables 5.1–5.2 trace exactly why full scenario runs fail.
 
-![Why End-to-End Scenario Runs Fail](figures/bench/scenario_failures.svg)  
+<div align="center">
+
+![Why End-to-End Scenario Runs Fail](figures/bench/scenario_failures.svg)
+
 *Figure 5.4: Outcome breakdown of all `129` end-to-end scenario runs per model (`passed`, `timed out`, `no visualization`, `wrong result`, `error`).*
+
+</div>
 
 | Model | Solved | Passed | Timed Out | No Visualization | Wrong Result | Primary Bottleneck |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -477,22 +545,41 @@ This contrast illustrates why both benchmarks are necessary: BenchOps isolates s
 
 To compare how different browser-resident AI assistants inside Galaxy handle the exact same data-enrichment and visualization request, we evaluate **JupyterLite AI (Jupyternaut)**, **Vintent**, and **Olit** on the identical task using `2019.csv` (World Happiness 2019) and `all.csv` (ISO-3166 country-to-region mapping) with the exact same prompt:
 
-> *"Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title."*
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title.*
+
+</blockquote>
 
 - **JupyterLite AI (Jupyternaut):** Running inside Galaxy's JupyterLite visualization with a `Python (Pyodide)` kernel, Jupyternaut decomposes the request into notebook tool calls (`create_notebook`, `add_cell`, and `run_cell`) to build `country_health_analysis.ipynb`. It loads `2019.csv` and `all.csv`, resolves the country-name mismatches, verifies 100% region coverage, and renders a static Matplotlib scatter plot (`Healthy Life Expectancy vs GDP per Capita (2019)`) colored by `Region` (`Europe`, `Oceania`, `Americas`, `Asia`, `Africa`) with a legend and axis labels (Figure 5.5).
 
-![JupyterLite AI (Jupyternaut) World Happiness Scatter Plot](figures/comparison_jupyterlite_ai.png)  
+<div align="center">
+
+![JupyterLite AI (Jupyternaut) World Happiness Scatter Plot](figures/comparison_jupyterlite_ai.png)
+
 *Figure 5.5: JupyterLite AI (`JNAUT`) running on a `Python (Pyodide)` kernel inside `usegalaxy.eu`, executing the unified prompt in `country_health_analysis.ipynb` and producing a static `Region`-colored scatter plot.*
+
+</div>
 
 - **Vintent:** Launched as a single-dataset Galaxy `Charts UI` visualization on `2019.csv`, **Vintent** (*Intent driven Charts*) cannot access a second history dataset (`all.csv`) or perform an in-browser Python merge. Unable to resolve the `region` column, it falls back to coloring every point by `Country or region` (producing a truncated legend with `... 127 entries` instead of 5 regions) and renders a generic subtitle (`"Visualizing Scatter Plot."`) without a custom title (Figure 5.6).
 
-![Vintent World Happiness Scatter Plot](figures/comparison_vintent.png)  
+<div align="center">
+
+![Vintent World Happiness Scatter Plot](figures/comparison_vintent.png)
+
 *Figure 5.6: Vintent inside `usegalaxy.eu` given the identical prompt on `2019.csv`: because it cannot load or merge `all.csv`, it colors by `Country or region` (`... 127 entries`) rather than regions.*
+
+</div>
 
 - **Olit:** Running inside Galaxy as a visualization plugin, **Olit** downloads both `2019.csv` and `all.csv` from the history (`download_dataset`), executes iterative in-browser Python steps (`run_python` via Pyodide) to inspect unmatched countries and achieve 100% `region` coverage, uploads the enriched table back to Galaxy, and renders an interactive Vega-Lite scatter plot (`Healthy Life Expectancy vs GDP per Capita by Region (2019)`) colored across all five regions (`Africa`, `Americas`, `Asia`, `Europe`, `Oceania`) directly in its Artifact Pane (Figure 5.7).
 
-![Olit World Happiness Scatter Plot](figures/comparison_olit.png)  
+<div align="center">
+
+![Olit World Happiness Scatter Plot](figures/comparison_olit.png)
+
 *Figure 5.7: Olit inside `usegalaxy.eu` given the identical prompt, downloading both history datasets, resolving all region mismatches in Pyodide, and rendering an interactive Vega-Lite scatter plot across all five regions.*
+
+</div>
 
 **Summary of Comparison:** While **Vintent** is restricted to single-dataset charting without cross-file Python merging, both **JupyterLite AI** and **Olit** successfully complete the multi-file enrichment and 5-region visualization; **JupyterLite AI** produces a static notebook figure inside a code-cell workflow, whereas **Olit** keeps the workflow inside Galaxy's history model and outputs an interactive, dataset-backed Vega-Lite chart.
 
@@ -522,13 +609,25 @@ To illustrate how Olit's visualization tools, Pyodide preprocessing, and multi-t
 This single-turn scenario checks a basic rule for client-side charts: when plotting an existing table, the agent should inspect its columns and write a Vega-Lite chart that reads directly from the Galaxy dataset instead of copying raw rows into JSON.
 
 **Scenario Prompts:**
-- **Turn 1:** *"Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page."*
+
+**Turn 1:**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page.*
+
+</blockquote>
 
 **Observed Results & Visual Artifact:**  
 In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lite scatter plot with `BMI` on the x-axis and `Glucose` on the y-axis linked directly to the Galaxy dataset, and adds the chart and a short note to the Galaxy Notebook (Figure 6.1).
 
-![Scenario 1: Vega-Lite Scatter Plot Referencing Galaxy Dataset](figures/scenario1_vega_references.png)  
+<div align="center">
+
+![Scenario 1: Vega-Lite Scatter Plot Referencing Galaxy Dataset](figures/scenario1_vega_references.png)
+
 *Figure 6.1: Vega-Lite scatter plot of Glucose versus BMI reading directly from the `health.csv` dataset (`vega-references-dataset`).*
+
+</div>
 
 ### 6.3 Scenario 2: Multi-Turn Data Enrichment and Dual-Engine Charting (`vega-enriched-world-happiness`)
 
@@ -536,19 +635,57 @@ In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lit
 This four-turn scenario tests whether Olit can enrich a Galaxy dataset in the browser using Pyodide and an external lookup table, upload the updated file back to Galaxy, and create both client-side Vega-Lite charts and a saved Galaxy Plotly visualization in the same session. It also works with the harness's tool-comparison mode, where the agent can fall back to Galaxy visualization plugins if client-side Vega-Lite is turned off.
 
 **Scenario Prompts:**
-- **Turn 1 (In-Browser Join & Averages):** Read the 2019 World Happiness CSV (`2019.csv`, Zenodo `24507283`) in Python, download the ISO-3166 country-to-continent table, match country name variations (such as UK, US, South Korea, Russia, and Netherlands) so every country gets a continent, and report the averages for Europe and Africa.
-- **Turn 2 (Upload & Vega-Lite Scatter):** Save and upload the updated CSV to the Galaxy history, then build an interactive Vega-Lite scatter plot (`GDP per capita` vs. `Healthy life expectancy`, colored by `Continent`, with hover tooltips) and add it to the Notebook.
-- **Turn 3 (Galaxy Plotly Plugin):** Plot `Healthy life expectancy` against `GDP per capita` by `Continent` using Galaxy's built-in `plotly` plugin so the chart is saved in the history.
-- **Turn 4 (Vega-Lite Boxplot):** Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.
+
+**Turn 1 (In-Browser Join & Averages):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Read the 2019 World Happiness CSV (`2019.csv`, Zenodo `24507283`) in Python, download the ISO-3166 country-to-continent table, match country name variations (such as UK, US, South Korea, Russia, and Netherlands) so every country gets a continent, and report the averages for Europe and Africa.*
+
+</blockquote>
+
+**Turn 2 (Upload & Vega-Lite Scatter):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Save and upload the updated CSV to the Galaxy history, then build an interactive Vega-Lite scatter plot (`GDP per capita` vs. `Healthy life expectancy`, colored by `Continent`, with hover tooltips) and add it to the Notebook.*
+
+</blockquote>
+
+**Turn 3 (Galaxy Plotly Plugin):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Plot `Healthy life expectancy` against `GDP per capita` by `Continent` using Galaxy's built-in `plotly` plugin so the chart is saved in the history.*
+
+</blockquote>
+
+**Turn 4 (Vega-Lite Boxplot):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.*
+
+</blockquote>
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track, and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4 (Figures 6.2–6.3).
 
-![Scenario 2A: Continent-Enriched Vega-Lite Scatter Plot](figures/scenario2_world_happiness_scatter.png)  
+<div align="center">
+
+![Scenario 2A: Continent-Enriched Vega-Lite Scatter Plot](figures/scenario2_world_happiness_scatter.png)
+
 *Figure 6.2: Interactive Vega-Lite scatter plot after Pyodide ISO-3166 continent enrichment (`vega-enriched-world-happiness`, Turn 2).*
 
-![Scenario 2B: Continent Healthy Life Expectancy Boxplot](figures/scenario2_world_happiness_boxplot.png)  
+</div>
+
+<div align="center">
+
+![Scenario 2B: Continent Healthy Life Expectancy Boxplot](figures/scenario2_world_happiness_boxplot.png)
+
 *Figure 6.3: Continent-grouped Vega-Lite boxplot of Healthy life expectancy distributions (`vega-enriched-world-happiness`, Turn 4).*
+
+</div>
 
 ### 6.4 Scenario 3: In-Browser Format Repair and Bioinformatics Enrichment Dot Plot (`vega-pathway-repair-dotplot`)
 
@@ -556,14 +693,33 @@ On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait
 This two-turn bioinformatics scenario tests whether Olit can fix a badly formatted scientific file in Pyodide before making a multi-channel dot plot. The input (`kegg_go.csv`, `87` rows from Essfeld et al., 2024, Zenodo `11654577`) measures how four thyroid-disrupting reference compounds (`T3`, `PTU`, `Methimazole`, and `Iopanic`) affect gene expression in zebrafish embryos. The resulting dot plot compares which biological pathways are disrupted by each compound, showing both the number of affected genes (`Count`) and statistical significance (`-log10(padj)`). Because the file was exported with R's `write.csv2`, it has four formatting issues: semicolons (`;`) instead of commas, commas (`,`) for decimal points, an unnamed first index column, and a dot in the column name `p.adjust`.
 
 **Scenario Prompts:**
-- **Turn 1 (Pyodide Cleanup & Summary):** Inspect `kegg_go.csv` in Python, convert it into a clean tab-delimited (`tabular`) file with dot decimals, remove the empty index column, rename `p.adjust` to `padj` (so Vega-Lite does not treat the dot as a nested field), upload the cleaned file to Galaxy, and report the total rows (`87`), counts per cluster (`Iopanic: 38`, `Methimazole: 22`, `T3: 15`, `PTU: 12`), and the most significant pathway (`Cytoskeleton in muscle cells`).
-- **Turn 2 (Vega-Lite Dot Plot):** Using the cleaned table, create a Pathway Enrichment Dot Plot (`mark: "circle"`) that computes `-log10(padj)` with a `calculate` transform, maps `Cluster` (X), `Description` (Y), `Count` (point size), `-log10(padj)` (`viridis` color scale), and tooltips, and adds the chart and summary to the Notebook.
+
+**Turn 1 (Pyodide Cleanup & Summary):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Inspect `kegg_go.csv` in Python, convert it into a clean tab-delimited (`tabular`) file with dot decimals, remove the empty index column, rename `p.adjust` to `padj` (so Vega-Lite does not treat the dot as a nested field), upload the cleaned file to Galaxy, and report the total rows (`87`), counts per cluster (`Iopanic: 38`, `Methimazole: 22`, `T3: 15`, `PTU: 12`), and the most significant pathway (`Cytoskeleton in muscle cells`).*
+
+</blockquote>
+
+**Turn 2 (Vega-Lite Dot Plot):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Using the cleaned table, create a Pathway Enrichment Dot Plot (`mark: circle`) that computes `-log10(padj)` with a `calculate` transform, maps `Cluster` (X), `Description` (Y), `Count` (point size), `-log10(padj)` (`viridis` color scale), and tooltips, and adds the chart and summary to the Notebook.*
+
+</blockquote>
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across all checks (Figure 6.4). Earlier test runs before renaming `p.adjust` uncovered a subtle Vega-Lite issue: when a numeric field name contains a dot (like `p.adjust`), Vega-Lite compiles it as a nested lookup (`datum["p"]["adjust"]`), which turns every value into `NaN` and causes its built-in filter to drop all `87` rows, leaving an empty chart. Renaming `p.adjust` to `padj` in Turn 1 fixed this completely.
 
-![Scenario 3: Zebrafish Thyroid-Disruption Pathway Enrichment Dot Plot](figures/scenario3_pathway_dotplot.png)  
+<div align="center">
+
+![Scenario 3: Zebrafish Thyroid-Disruption Pathway Enrichment Dot Plot](figures/scenario3_pathway_dotplot.png)
+
 *Figure 6.4: Zebrafish thyroid-disruption Pathway Enrichment Dot Plot rendered via client-side Vega-Lite after Pyodide CSV2 cleanup and renaming `p.adjust` (`vega-pathway-repair-dotplot`).*
+
+</div>
 
 ### 6.5 Scenario 4: RNA-Seq Z-Score Heatmap and Clustering (`vega-rnaseq-heatmap`)
 
@@ -571,22 +727,65 @@ On `usegalaxy.eu`, the scenario passed in `4/100` steps with zero errors across 
 This four-turn scenario checks if Olit can prepare a large gene expression table in Python and then update a Vega-Lite heatmap step by step. The input file (`gtn_normalised_counts.tsv`, `15,804` genes across `12` mouse mammary gland samples from Fu et al., 2015 / GSE60450, Zenodo `2529926`) needs variance filtering, Z-score math, table reshaping, color changes, and clustering on both genes and samples.
 
 **Scenario Prompts:**
-- **Turn 1 (Python Prep & Z-Scores):** Open `gtn_normalised_counts.tsv` in Python, report the total genes (`15,804`) and the 12 sample columns (`MCL1.DG` to `MCL1.LF`), find the top 20 most variable genes, compute row-wise Z-scores, reshape the table into a tidy CSV (`SYMBOL`, `Sample`, `Expression`, `Z_score`), and upload it to Galaxy.
-- **Turn 2 (First Heatmap):** Plot the uploaded CSV as a Vega-Lite heatmap with `Sample` on X, `SYMBOL` on Y, and `Z_score` as color using the `"redblue"` scale centered at `0`. Add hover tooltips and save the chart with a short note naming `Wap` to the record page.
-- **Turn 3 (Color Change):** Make a second version of the heatmap with the `"blueorange"` color scale centered at `0` and add it as a new section on the record page without removing the first one.
-- **Turn 4 (Clustering):** Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.
+
+**Turn 1 (Python Prep & Z-Scores):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Open `gtn_normalised_counts.tsv` in Python, report the total genes (`15,804`) and the 12 sample columns (`MCL1.DG` to `MCL1.LF`), find the top 20 most variable genes, compute row-wise Z-scores, reshape the table into a tidy CSV (`SYMBOL`, `Sample`, `Expression`, `Z_score`), and upload it to Galaxy.*
+
+</blockquote>
+
+**Turn 2 (First Heatmap):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Plot the uploaded CSV as a Vega-Lite heatmap with `Sample` on X, `SYMBOL` on Y, and `Z_score` as color using the `redblue` scale centered at `0`. Add hover tooltips and save the chart with a short note naming `Wap` to the record page.*
+
+</blockquote>
+
+**Turn 3 (Color Change):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Make a second version of the heatmap with the `blueorange` color scale centered at `0` and add it as a new section on the record page without removing the first one.*
+
+</blockquote>
+
+**Turn 4 (Clustering):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Run hierarchical clustering in Python on both the 20 genes and 12 samples, add `gene_order` (`1–20`) and `sample_order` (`1–12`) columns to the CSV, upload it, and draw the heatmap sorted by those two order columns. Add this final chart and a short note about the clusters to the record page.*
+
+</blockquote>
 
 **Observed Results & Visual Artifact:**  
 On `usegalaxy.eu`, Olit picked out the top 20 most variable genes, reported `Wap` as the most variable gene, calculated row-wise Z-scores (`-1.69` to `+1.77`) across the 12 samples, and uploaded the 240-row tidy table (`top_20_variable_genes_zscores.csv`). Across the next turns, it added all three Vega-Lite heatmaps to the Notebook as separate sections without overwriting the earlier ones: first an alphabetical `redblue` heatmap (Figure 6.5), next the same heatmap in `blueorange` (Figure 6.6), and finally a clustered `blueorange` heatmap backed by `clustered_zscores.csv` (`gene_order` `1–20`, `sample_order` `1–12`, Figure 6.7). Sorting by those cluster columns cleanly separated the 6 basal samples (`MCL1.D*`) on the left from the 6 luminal samples (`MCL1.L*`) on the right, grouping 13 basal genes (`Ackr4` to `Wif1`) in the top block and 7 luminal milk-protein genes (`Glycam1`, `Wap`, `Lao1`, `Csn2`, `Csn1s2a`, `Hephl1`, and `Csn1s2b`) in the bottom block.
 
-![Scenario 4A: RNA-Seq Z-Score Heatmap (Red-Blue)](figures/scenario4_rnaseq_redblue.png)  
+<div align="center">
+
+![Scenario 4A: RNA-Seq Z-Score Heatmap (Red-Blue)](figures/scenario4_rnaseq_redblue.png)
+
 *Figure 6.5: Initial Vega-Lite `redblue` Z-score heatmap of the top 20 variable genes across 12 samples (`vega-rnaseq-heatmap`, Turn 2).*
 
-![Scenario 4B: RNA-Seq Z-Score Heatmap (Blue-Orange)](figures/scenario4_rnaseq_blueorange.png)  
+</div>
+
+<div align="center">
+
+![Scenario 4B: RNA-Seq Z-Score Heatmap (Blue-Orange)](figures/scenario4_rnaseq_blueorange.png)
+
 *Figure 6.6: Updated Vega-Lite `blueorange` Z-score heatmap with the earlier `redblue` chart kept intact (`vega-rnaseq-heatmap`, Turn 3).*
 
-![Scenario 4C: Hierarchically Clustered RNA-Seq Z-Score Heatmap](figures/scenario4_rnaseq_clustered.png)  
+</div>
+
+<div align="center">
+
+![Scenario 4C: Hierarchically Clustered RNA-Seq Z-Score Heatmap](figures/scenario4_rnaseq_clustered.png)
+
 *Figure 6.7: Clustered `blueorange` Vega-Lite heatmap sorted by `sample_order` and `gene_order` (`vega-rnaseq-heatmap`, Turn 4).*
+
+</div>
 
 ### 6.6 Scenario 5: Multi-Turn City Disease Maps with Kepler.gl (`viz-kepler-disease-overlay-clusters-grid`)
 
@@ -594,21 +793,57 @@ On `usegalaxy.eu`, Olit picked out the top 20 most variable genes, reported `Wap
 This three-turn scenario expands our initial single-turn geospatial check (`viz-kepler-city-disease-map`) into a multi-turn Kepler.gl progression on the 195-city 2025 CDC PLACES extract (`cdc_places_cities_2025.geocsv`). Rather than drawing a Vega-Lite chart, Olit must use Galaxy's `kepler` plugin and update a single saved map in place (`count: 1`) across three distinct visual forms, statistical aggregations, color scales, and basemaps.
 
 **Scenario Prompts:**
-- **Turn 1 (Two-Layer Overlay on Dark Matter):** Build a two-layer Kepler.gl map on the Dark Matter basemap with a `Cities` point layer on top (colored by hypertension prevalence on the `YlOrRd` palette, radius `6`) above a semi-transparent `COPD Density` heatmap (weighted by COPD prevalence, radius `45`, opacity `0.65`, `Global Warming` palette), configure custom hover tooltip fields for city, state, COPD, and hypertension, and save it.
-- **Turn 2 (Regional Clusters on Positron):** Update the same map to replace both layers with a single `Peak Depression Clusters` layer (`75 px` radius) colored by each cluster's maximum depression prevalence on the `YlOrRd` scale over the light `Positron` basemap.
-- **Turn 3 (3D Disparity Grid on Voyager):** Update the same map to an `80 km` 3D square `Stroke Disparity Grid` with summed total population for column height, within-cell standard deviation of stroke prevalence for color on the `PuOr` diverging scale, height scale `75`, a `45°` tilted view centered on the U.S. East Coast (`latitude 37`, `longitude -80`, `zoom 5`), and the `Voyager` basemap.
+
+**Turn 1 (Two-Layer Overlay on Dark Matter):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Build a two-layer Kepler.gl map on the Dark Matter basemap with a `Cities` point layer on top (colored by hypertension prevalence on the `YlOrRd` palette, radius `6`) above a semi-transparent `COPD Density` heatmap (weighted by COPD prevalence, radius `45`, opacity `0.65`, `Global Warming` palette), configure custom hover tooltip fields for city, state, COPD, and hypertension, and save it.*
+
+</blockquote>
+
+**Turn 2 (Regional Clusters on Positron):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Update the same map to replace both layers with a single `Peak Depression Clusters` layer (`75 px` radius) colored by each cluster's maximum depression prevalence on the `YlOrRd` scale over the light `Positron` basemap.*
+
+</blockquote>
+
+**Turn 3 (3D Disparity Grid on Voyager):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Update the same map to an `80 km` 3D square `Stroke Disparity Grid` with summed total population for column height, within-cell standard deviation of stroke prevalence for color on the `PuOr` diverging scale, height scale `75`, a `45°` tilted view centered on the U.S. East Coast (`latitude 37`, `longitude -80`, `zoom 5`), and the `Voyager` basemap.*
+
+</blockquote>
 
 **Observed Results & Visual Artifacts:**  
 On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed all three turns in a single multi-turn session while updating the same saved Kepler.gl visualization in place (`count: 1`) without calling `vega_dataset`. Turn 1 layered hypertension-colored city points (`23.3`–`47.7`) cleanly over the COPD density heatmap on Dark Matter with exact column names in the hover tooltip (Figure 6.8a). Turn 2 switched to proportional regional clusters on Positron, highlighting peak depression hotspots (`15.3`–`31.7`) in dark red across the Midwest, Southeast, and Pacific Northwest (Figure 6.8b). Turn 3 rebuilt the map as a tilted `80 km` 3D grid over the U.S. East Coast on Voyager, pairing summed population column heights with within-cell stroke disparity (`0`–`0.9866` on `PuOr`), where the New York/New Jersey metropolitan cell stands out in both population height and local variance (Figure 6.8c).
 
-![Scenario 5A: Two-Layer Cities and COPD Heatmap Overlay in Kepler.gl](figures/scenario5_kepler_overlay.png)  
+<div align="center">
+
+![Scenario 5A: Two-Layer Cities and COPD Heatmap Overlay in Kepler.gl](figures/scenario5_kepler_overlay.png)
+
 *Figure 6.8a: Turn 1 — Saved Kepler.gl two-layer overlay on Dark Matter pairing hypertension-colored city points (`bphigh_adjprev`, `23.3`–`47.7`) over a COPD density heatmap (`copd_adjprev`) (`viz-kepler-disease-overlay-clusters-grid`).*
 
-![Scenario 5B: Regional Peak Depression Clusters in Kepler.gl](figures/scenario5_kepler_clusters.png)  
+</div>
+
+<div align="center">
+
+![Scenario 5B: Regional Peak Depression Clusters in Kepler.gl](figures/scenario5_kepler_clusters.png)
+
 *Figure 6.8b: Turn 2 — Same saved Kepler.gl map updated in place to `Peak Depression Clusters` (`75 px` radius) colored by maximum depression prevalence (`15.3`–`31.7`, `YlOrRd`) on the light Positron basemap.*
 
-![Scenario 5C: 3D Stroke Disparity Grid over the U.S. East Coast in Kepler.gl](figures/scenario5_kepler_grid3d.png)  
+</div>
+
+<div align="center">
+
+![Scenario 5C: 3D Stroke Disparity Grid over the U.S. East Coast in Kepler.gl](figures/scenario5_kepler_grid3d.png)
+
 *Figure 6.8c: Turn 3 — Same saved Kepler.gl map updated in place to an `80 km` 3D `Stroke Disparity Grid` on Voyager tilted at `45°` over the U.S. East Coast, encoding summed population as height and within-cell stroke standard deviation (`0`–`0.9866`, `PuOr`) as color.*
+
+</div>
 
 ### 6.7 Scenario 6: Multi-Modal IGV NGS Track Layering and Base-Level Zoom (`viz-igv-ngs-tracks`)
 
@@ -616,17 +851,41 @@ On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed
 This two-turn IGV-only scenario tests whether Olit can identify four complementary genomic tracks across a mixed six-file history (`ngs_reads.bam`, `ngs_coverage.bedgraph`, `vcf_file.txt`, `features.gff3`, plus non-genomic distractors `peptide.pdb` and `health.csv`) without filename hints, layer them over an overlapping `chr1:12,850–13,219` region on `hg19`, apply track-level styling, and zoom down to base-pair resolution while keeping all tracks in a single saved visualization (`count: 1`).
 
 **Scenario Prompts:**
-- **Turn 1 (Alignments + Blue Coverage + Red `SQUISHED` Variants on `hg19`):** Open the sequencing read alignments in IGV on `hg19` at locus `chr1:12,800–13,250` together with the coverage depth track colored blue and the variant calls in `SQUISHED` display mode colored red and named `"Called Variants"`, and save the visualization.
-- **Turn 2 (Gene Annotations + Base-Level Zoom):** Add the gene annotations (`features.gff3`) to that same IGV visualization as another track colored green and named `"Genes"`, and zoom in further to `chr1:13,100–13,130` around the second variant (`chr1:13,116`) while keeping all earlier tracks intact.
+
+**Turn 1 (Alignments + Blue Coverage + Red `SQUISHED` Variants on `hg19`):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Open the sequencing read alignments in IGV on `hg19` at locus `chr1:12,800–13,250` together with the coverage depth track colored blue and the variant calls in `SQUISHED` display mode colored red and named `Called Variants`, and save the visualization.*
+
+</blockquote>
+
+**Turn 2 (Gene Annotations + Base-Level Zoom):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Add the gene annotations (`features.gff3`) to that same IGV visualization as another track colored green and named `Genes`, and zoom in further to `chr1:13,100–13,130` around the second variant (`chr1:13,116`) while keeping all earlier tracks intact.*
+
+</blockquote>
 
 **Observed Results & Visual Artifacts:**  
 On local Galaxy, Olit selected all four NGS files while ignoring `peptide.pdb` and `health.csv` and updated a single saved IGV visualization in place (`count: 1`). Turn 1 rendered the stacked BAM read alignments, blue `0–7×` coverage profile, and red `SQUISHED` `"Called Variants"` track showing both SNPs (`chr1:12,914` and `chr1:13,116`) across `chr1:12,800–13,209` (Figure 6.9a). Turn 2 added the green `"Genes"` (`DDX11L1`) track and zoomed to `36 bp` base-pair resolution (`chr1:13,096–13,131`), aligning the individual reference nucleotides, gene annotation, red SNP bar at `chr1:13,116`, blue coverage depth (`0–6×`), and read-level base calls in one view (Figure 6.9b). Developing this scenario also exposed an upstream `igv.xml` vs. `igv.js` mismatch: Galaxy's `igv.xml` exposes `type="cnv"`, which `igv.js`'s track factory rejects with `"Could not determine track type for file"`, whereas `type="auto"` resolves `bedgraph` to `"wig"` cleanly.
 
-![Scenario 6A: IGV Alignments, Coverage, and Called Variants](figures/scenario6_igv_variants.png)  
+<div align="center">
+
+![Scenario 6A: IGV Alignments, Coverage, and Called Variants](figures/scenario6_igv_variants.png)
+
 *Figure 6.9a: Turn 1 — Saved IGV browser view on `hg19` (`chr1:12,800–13,209`, `410 bp`) layering `Called Variants` (red, `SQUISHED`), `ngs_coverage.bedgraph` (blue, `0–7×`), and `ngs_reads.bam` alignments (`viz-igv-ngs-tracks`).*
 
-![Scenario 6B: IGV Base-Level Zoom with Green Genes Track](figures/scenario6_igv_genes_baselevel.png)  
+</div>
+
+<div align="center">
+
+![Scenario 6B: IGV Base-Level Zoom with Green Genes Track](figures/scenario6_igv_genes_baselevel.png)
+
 *Figure 6.9b: Turn 2 — Same saved IGV visualization updated in place with the green `Genes` (`DDX11L1`) track and zoomed to base-pair resolution (`chr1:13,096–13,131`, `36 bp`) around the SNP at `chr1:13,116`.*
+
+</div>
 
 ### 6.8 Scenario 7: Multi-Turn NGL Protein Styling and State Preservation (`viz-ngl-protein-styling`)
 
@@ -634,21 +893,57 @@ On local Galaxy, Olit selected all four NGS files while ignoring `peptide.pdb` a
 This three-turn NGL-only scenario tests whether Olit can configure NGL Viewer's declarative settings (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`, `radius`) on `3PY4.pdb` (bovine lactoperoxidase in complex with paracetamol) and update a single saved visualization in place (`count: 1`) across three styling steps without dropping earlier settings.
 
 **Scenario Prompts:**
-- **Turn 1 (Cartoon + Secondary Structure):** Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a white background, at `high` quality with spin disabled (`false`), and save it.
-- **Turn 2 (Assembly + Transparent Surface + Spin On):** Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the white background and high quality.
-- **Turn 3 (Surface Color Scheme Update):** Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.
+
+**Turn 1 (Cartoon + Secondary Structure):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Open `3PY4.pdb` in NGL Viewer using `cartoon` representation colored by secondary structure (`sstruc`), on a white background, at `high` quality with spin disabled (`false`), and save it.*
+
+</blockquote>
+
+**Turn 2 (Assembly + Transparent Surface + Spin On):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Update the same NGL visualization to show the `BU1` biological assembly as a molecular `surface` colored by chain with `opacity` `0.5` and `radius` `0.5`, and turn spin on (`true`) while keeping the white background and high quality.*
+
+</blockquote>
+
+**Turn 3 (Surface Color Scheme Update):**
+
+<blockquote style="border-left: none; border-right: 0.25em solid #d0d7de; padding-left: 0; padding-right: 1em;">
+
+*Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.*
+
+</blockquote>
 
 **Observed Results & Visual Artifacts:**  
 Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 6.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: "true"`) while keeping the white background and `high` quality (Figure 6.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 6.10c). Earlier testing of this scenario on `usegalaxy.eu` also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 5.3 and Section 7.3).
 
-![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_cartoon.png)  
+<div align="center">
+
+![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_cartoon.png)
+
 *Figure 6.10a: Turn 1 — Saved NGL Viewer rendering of `3PY4.pdb` in `cartoon` mode colored by secondary structure on a white background at `high` quality with spin disabled (`viz-ngl-protein-styling`).*
 
-![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/scenario7_ngl_surface_chain.gif)  
+</div>
+
+<div align="center">
+
+![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/scenario7_ngl_surface_chain.gif)
+
 *Figure 6.10b: Turn 2 — Same saved NGL visualization updated in place to the `BU1` biological assembly as a transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, colored by chain, `spin: true`) on a white background.*
 
-![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/scenario7_ngl_surface_hydrophobicity.gif)  
+</div>
+
+<div align="center">
+
+![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/scenario7_ngl_surface_hydrophobicity.gif)
+
 *Figure 6.10c: Turn 3 — Same saved NGL visualization updated in place to color the transparent molecular `surface` by `hydrophobicity` while preserving all earlier settings.*
+
+</div>
 
 ---
 
