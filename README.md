@@ -12,11 +12,11 @@ Master's Thesis in Computer Science
 
 Galaxy is widely used to analyze large volumes of biological data. Despite the wide range of tools available through its community, using these resources can be challenging for biologists without a computational background. Combining tools into multi-step workflows, selecting appropriate parameters, and resolving errors often requires experience with bioinformatics and programming. Large Language Models (LLMs) offer a practical way to make these tasks more accessible. However, many existing AI agents operate on remote servers and rely on system-level access, such as root privileges and shell environments, which raises practical concerns around computational costs, container management, and sensitive data handling.
 
-Within the Galaxy ecosystem, **Orbit** and **Orbit Lite (Olit)** provide two runtime environments for the same Galaxy AI agent. Orbit runs on Linux, while Olit adapts Orbit's unmodified agent and chat interface to run directly inside the user's web browser within Galaxy. Inspired by **JupyterLite AI**, Olit requires no local installation, treats Galaxy as its operating system, and adds browser-specific capabilities such as in-browser Python (Pyodide) and interactive client-side charting.
+Within the Galaxy ecosystem, **Orbit Desktop** and **Orbit Lite (Olit)** provide two runtime environments for the same Galaxy AI agent. Orbit Desktop runs locally on a host machine, while Olit adapts Orbit's unmodified agent and chat interface to run directly inside the user's web browser within Galaxy. Inspired by browser-native predecessors such as **JupyterLite AI** and **Vintent**, Olit requires no local installation, treats Galaxy as its operating system, and adds browser-specific capabilities such as in-browser Python (Pyodide) and interactive client-side charting.
 
-In both environments, the agent keeps researchers in the loop through a *Plan First, Run Second* workflow, shared `@galaxyproject/galaxy-ops` operations, and an on-demand Skills Router that guides declarative charting (`vega_dataset`) and Galaxy's built-in visualization plugins (`save_visualization`).
+In Olit, the agent keeps researchers in the loop through a *Plan First, Run Second* workflow, shared `@galaxyproject/galaxy-ops` operations, and an on-demand Skills Router that guides declarative charting (`vega_dataset`) and Galaxy's built-in visualization plugins (`save_visualization`).
 
-The primary contribution of this thesis is a systematic empirical evaluation of these visualization agent tools and in-browser data preparation in Galaxy across three complementary levels: a component-level **Operations Benchmark (BenchOps)** covering 335 visualization cases and Vega-Lite tool ablations across three models, a **43-scenario end-to-end evaluation suite** (plus cross-agent comparison against JupyterLite AI and Vintent), and **seven multi-turn scenario case studies** spanning tabular analytics, geospatial maps, genomic tracks, and 3D macromolecular structures. Together, these results quantify how structured schemas and client-side validation improve chart reliability, expose failure modes that only emerge across multi-turn sessions, and define practical boundaries for AI-assisted scientific visualization in Galaxy.
+The primary contribution of this thesis is a systematic empirical evaluation of these visualization agent tools and in-browser data preparation in Galaxy across three complementary levels: component-level evaluations using **Galaxy BenchOps**—a general-purpose framework for testing model and operation-layer performance across Galaxy, already being applied beyond visualization to operations such as `collection_builder`—covering 335 visualization cases and Vega-Lite tool ablations across three models, a **43-scenario end-to-end evaluation suite**, and **seven multi-turn scenario case studies** spanning tabular analytics, geospatial maps, genomic tracks, and 3D macromolecular structures. Together, these results quantify how structured schemas and client-side validation improve chart reliability, expose failure modes that only emerge across multi-turn sessions, and define practical boundaries for AI-assisted scientific visualization in Galaxy.
 
 ---
 
@@ -25,14 +25,14 @@ The primary contribution of this thesis is a systematic empirical evaluation of 
 - [Chapter 1: Introduction](#chapter-1-introduction)
   - [1.1 Computational Challenges in Modern Bioinformatics](#11-computational-challenges-in-modern-bioinformatics)
   - [1.2 From Assisted Visualization to Autonomous AI Agents](#12-from-assisted-visualization-to-autonomous-ai-agents)
-  - [1.3 The Galaxy AI Ecosystem: Orbit and Orbit Lite](#13-the-galaxy-ai-ecosystem-orbit-and-orbit-lite)
+  - [1.3 Orbit Lite (Olit) in the Galaxy AI Ecosystem](#13-orbit-lite-olit-in-the-galaxy-ai-ecosystem)
   - [1.4 Problem Statement and Research Objectives](#14-problem-statement-and-research-objectives)
   - [1.5 Summary of Contributions](#15-summary-of-contributions)
   - [1.6 Thesis Organization](#16-thesis-organization)
 - [Chapter 2: Background and Related Work](#chapter-2-background-and-related-work)
   - [2.1 The Galaxy Scientific Computing Model](#21-the-galaxy-scientific-computing-model)
   - [2.2 Assisted Visualization Systems: From Rule-Based Recommenders to LLM Agents](#22-assisted-visualization-systems-from-rule-based-recommenders-to-llm-agents)
-  - [2.3 Where Does the Agent Live? Orbit, Orbit Lite, and Browser-Native Execution](#23-where-does-the-agent-live-orbit-orbit-lite-and-browser-native-execution)
+  - [2.3 Where Does the Agent Live? Orbit Lite and Browser-Native Execution](#23-where-does-the-agent-live-orbit-lite-and-browser-native-execution)
   - [2.4 Browser-Side Computing Foundations](#24-browser-side-computing-foundations)
   - [2.5 Security, Safety, and Privacy in Scientific AI](#25-security-safety-and-privacy-in-scientific-ai)
 - [Chapter 3: System Design and Methodology](#chapter-3-system-design-and-methodology)
@@ -42,7 +42,7 @@ The primary contribution of this thesis is a systematic empirical evaluation of 
   - [3.4 Interactive Visual Analytics: Galaxy Charts and Vega-Lite](#34-interactive-visual-analytics-galaxy-charts-and-vega-lite)
   - [3.5 The Visualization Structure Spectrum](#35-the-visualization-structure-spectrum)
   - [3.6 Session Resumability and State Persistence](#36-session-resumability-and-state-persistence)
-- [Chapter 4: Operations Benchmark (BenchOps)](#chapter-4-operations-benchmark-benchops)
+- [Chapter 4: Galaxy BenchOps](#chapter-4-galaxy-benchops)
   - [4.1 Benchmark Design and Evaluation Protocol](#41-benchmark-design-and-evaluation-protocol)
   - [4.2 Plugin Selection and Structured XML Plugins](#42-plugin-selection-and-structured-xml-plugins)
   - [4.3 Sensitivity to Plugin Help Texts and Input Schema Descriptions](#43-sensitivity-to-plugin-help-texts-and-input-schema-descriptions)
@@ -50,8 +50,8 @@ The primary contribution of this thesis is a systematic empirical evaluation of 
 - [Chapter 5: End-to-End Visualization Scenarios](#chapter-5-end-to-end-visualization-scenarios)
   - [5.1 Multi-Turn Evaluation Harness and 43-Scenario Suite](#51-multi-turn-evaluation-harness-and-43-scenario-suite)
   - [5.2 Pass Rates, Solved Coverage, and Request Efficiency](#52-pass-rates-solved-coverage-and-request-efficiency)
-  - [5.3 End-to-End Failure Analysis and Gap Against BenchOps](#53-end-to-end-failure-analysis-and-gap-against-benchops)
-  - [5.4 Cross-Agent Comparison on Identical Data and Prompt](#54-cross-agent-comparison-on-identical-data-and-prompt)
+  - [5.3 End-to-End Failure Analysis and Gap Against Galaxy BenchOps](#53-end-to-end-failure-analysis-and-gap-against-galaxy-benchops)
+  - [5.4 Illustrative Comparison with Predecessors: JupyterLite AI and Vintent](#54-illustrative-comparison-with-predecessors-jupyterlite-ai-and-vintent)
 - [Chapter 6: Selected Scenario Case Studies](#chapter-6-selected-scenario-case-studies)
   - [6.1 Overview of Case Studies](#61-overview-of-case-studies)
   - [6.2 Scenario 1: Direct Dataset Referencing (`vega-references-dataset`)](#62-scenario-1-direct-dataset-referencing-vega-references-dataset)
@@ -99,50 +99,50 @@ Despite these developments, deploying AI agents within established bioinformatic
 - **Provenance and Reproducibility:** Scientific workflows require transparent execution records so results can be inspected and reproduced. When AI agents execute arbitrary plotting scripts outside the platform's workflow system, intermediate transformations and chart parameters may not be captured.
 - **Infrastructure and Security Risks:** Integrating AI agents into multi-user scientific platforms also raises deployment and access-control concerns. Server-hosted agents often require additional backend services, isolated compute containers, or centralized storage of user API keys.
 
-### 1.3 The Galaxy AI Ecosystem: Orbit and Orbit Lite
+### 1.3 Orbit Lite (Olit) in the Galaxy AI Ecosystem
 
 The Galaxy Project developed **Orbit** as its native AI agent and conversational interface for Galaxy. Rather than maintaining separate agents for different setups, the project offers two runtime environments for the same agent:
 
-1. **Orbit (Linux Runtime):** Runs the agent on Linux, giving researchers and developers direct access to local shells, system Python or Conda environments, and automated CI workflows.
-2. **Orbit Lite (Olit — Browser Runtime):** Runs the same Orbit agent and chat interface directly inside the user's web browser as a standard Galaxy visualization plugin.
+1. **Orbit Desktop:** Runs the agent locally on a host machine, giving researchers and developers access to local shells, system Python or Conda environments, and automated CI workflows.
+2. **Orbit Lite (Olit):** Runs the same Orbit agent and chat interface directly inside the user's web browser as a standard Galaxy visualization plugin.
 
-Throughout this thesis, Orbit Lite is referred to as **Olit**. Olit's main contribution is bringing Orbit into the browser within Galaxy—communicating through Galaxy's REST APIs and an in-browser WebAssembly Python environment (Pyodide)—which removes local installation overhead, keeps credentials client-side, and adds browser-native visualization features while using Galaxy itself as the operating system.
+Throughout the remainder of this thesis, we focus on **Orbit Lite (Olit)**. Olit's main contribution is bringing Orbit into the browser within Galaxy—communicating through Galaxy's REST APIs and an in-browser WebAssembly Python environment (Pyodide)—which removes local installation overhead, keeps credentials client-side, and adds browser-native visualization features while using Galaxy itself as the operating system.
 
 ### 1.4 Problem Statement and Research Objectives
 
-This thesis examines how visualization agent tools within Orbit—evaluated in its browser-native runtime (Olit)—can reliably prepare and visualize scientific data in Galaxy.
+This thesis examines how visualization agent tools in **Orbit Lite (Olit)** can reliably prepare and visualize scientific data in Galaxy.
 
 Driven by this premise, the primary research question is:
 
 <p align="center">
-  <strong><sup>“</sup></strong> <em>How reliably can AI visualization agent tools—combining declarative client-side charting, Galaxy visualization plugins, and in-browser data preparation—analyze and visualize scientific datasets in Galaxy, and what failure modes and design boundaries emerge from systematic evaluation?</em> <strong><sub>„</sub></strong>
+  <strong><sup>“</sup></strong><em>How reliably can AI visualization agent tools, combining declarative client-side charting, Galaxy visualization plugins, and in-browser data preparation, analyze and visualize scientific datasets in Galaxy, and what failure modes and design boundaries emerge from systematic evaluation?</em><strong><sub>„</sub></strong>
 </p>
 
-To answer this question, the study is structured across three phases. First, we examine the browser runtime (Olit)—inspired by JupyterLite AI—where the agent uses the user's Galaxy session as its operating system and runs lightweight Python locally via Pyodide without installation. Second, we benchmark the isolated visualization operations (**BenchOps**) across three models to measure plugin selection, structured Galaxy plugin configuration, help-text sensitivity, and Vega-Lite tool design ablations. Finally, we evaluate full multi-turn workflows across a 43-scenario end-to-end suite, a cross-agent comparison (JupyterLite AI, Vintent, and Olit), and seven detailed scenario case studies.
+To answer this question, the study is structured across three phases. First, we examine Orbit Lite (Olit), inspired by browser-native predecessors such as JupyterLite AI and Vintent, where the agent uses the user's Galaxy session as its operating system and runs lightweight Python locally via Pyodide without installation. Second, we use **Galaxy BenchOps** to evaluate isolated visualization operations across three models, measuring plugin selection, structured Galaxy plugin configuration, help-text sensitivity, and Vega-Lite tool design ablations. Finally, we evaluate full multi-turn workflows across a 43-scenario end-to-end suite and seven detailed scenario case studies.
 
 To address these research questions, the thesis sets out four primary technical and evaluative objectives:
 
-- **O1. Characterization of the Browser-Native Runtime:** Investigate the operational boundaries of a client-side execution model, examining how Web Workers, in-browser WebAssembly Python (Pyodide), and local browser storage maintain conversational state and execute data tasks without backend compute containers.
-- **O2. Component-Level Benchmarking of Visualization Operations (BenchOps):** Quantitatively measure how reliably models select Galaxy plugins, populate structured XML plugin schemas (`Kepler.gl`, `Plotly`, `IGV`, `NGL`), respond to help text and input descriptions, and benefit from controlled data loading, specification validation, and field verification in `vega_dataset`.
-- **O3. End-to-End Multi-Turn Evaluation and Cross-Agent Comparison:** Evaluate how component-level reliability translates into full multi-turn visualization sessions on Galaxy across 43 scenarios and compare Olit directly against JupyterLite AI and Vintent on an identical multi-file enrichment and plotting task.
+- **O1. Characterization of the Browser-Native Runtime (Olit):** Investigate the operational boundaries of a client-side execution model, examining how Web Workers, in-browser WebAssembly Python (Pyodide), and local browser storage maintain conversational state and execute data tasks without backend compute containers.
+- **O2. Component-Level Benchmarking with Galaxy BenchOps:** Use Galaxy BenchOps to quantitatively measure how reliably models select Galaxy plugins, populate structured XML plugin schemas (`Kepler.gl`, `Plotly`, `IGV`, `NGL`), respond to help text and input descriptions, and benefit from controlled data loading, specification validation, and field verification in `vega_dataset`.
+- **O3. End-to-End Multi-Turn Evaluation:** Evaluate how component-level reliability translates into full multi-turn visualization sessions on Galaxy across 43 scenarios, and illustrate how Olit builds on browser-native predecessors (JupyterLite AI and Vintent) on a shared multi-file enrichment and plotting task.
 - **O4. Case-Study Analysis and Failure Taxonomy:** Design and run realistic multi-turn bioinformatics and geospatial case studies to document how dual-pathway routing (`save_visualization` vs. `vega_dataset`) and Pyodide preprocessing operate in practice, and classify recurring failure modes and design boundaries.
 
 ### 1.5 Summary of Contributions
 
 The primary contributions of this thesis are as follows:
 
-- **Galaxy AI Runtimes and Visualization Architecture:** We present Orbit (Linux) and Olit (browser-native within Galaxy, inspired by JupyterLite AI) as two runtime environments for the same agent, and frame Olit's dual-pathway visualization layer (`save_visualization` and `vega_dataset`) along a four-tier structure-versus-flexibility spectrum.
-- **Operations Benchmark and Vega-Lite Tool Ablations:** We evaluate 335 visualization operation cases across three models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), quantifying the advantage of structured Galaxy plugins over open-ended charting, the impact of XML help texts and schema fixes, and the `-14` to `-22 pp` reliability cost of removing Olit's Vega-Lite validation and controlled data loading.
-- **End-to-End Scenario Suite and Case Studies:** We analyze a 43-scenario end-to-end visualization benchmark alongside seven detailed multi-turn case studies (covering Vega-Lite, Plotly, Kepler.gl, IGV, and NGL) and a controlled comparison against JupyterLite AI and Vintent, surfacing concrete bugs in plugin descriptions, schema round-tripping, and retry loops.
+- **Component-Level Evaluation with Galaxy BenchOps:** We evaluate Olit's visualization operations using **Galaxy BenchOps**, a general-purpose benchmark framework for testing LLM and operation-layer performance across Galaxy (also used beyond visualization for operations such as `collection_builder`). Across 335 visualization cases and Vega-Lite tool ablations on three models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), these experiments quantify the advantage of structured Galaxy plugins, XML help texts, schema fixes, and the `-14` to `-22 pp` cost of removing Vega-Lite validation.
+- **Analysis of Orbit Lite (Olit)'s Visualization Architecture:** We analyze **Orbit Lite (Olit)**—a browser-native runtime for Galaxy's agent inspired by JupyterLite AI and Vintent—and frame its dual-pathway visualization layer (`save_visualization` and `vega_dataset`) along a four-tier structure-versus-flexibility spectrum.
+- **End-to-End Scenario Suite and Multi-Turn Case Studies:** We evaluate a 43-scenario end-to-end visualization suite alongside seven detailed multi-turn case studies (covering Vega-Lite, Plotly, Kepler.gl, IGV, and NGL), surfacing concrete bugs in plugin descriptions, schema round-tripping, and retry loops.
 
 ### 1.6 Thesis Organization
 
 The remainder of this thesis is structured as follows:
 
 - **[Chapter 2 (Background and Related Work)](#chapter-2-background-and-related-work):** Reviews Galaxy's computing and visualization model, traces the evolution of assisted visualization systems from pre-LLM recommenders and NLIs to LLM agents, and covers the browser-native execution and security foundations behind Olit.
-- **[Chapter 3 (System Design and Methodology)](#chapter-3-system-design-and-methodology):** Details Orbit's shared agent architecture and Olit's browser extensions, human-in-the-loop governance, the dynamic Skills Router, the dual-pathway visualization engine, the visualization structure spectrum, and session persistence.
-- **[Chapter 4 (Operations Benchmark (BenchOps))](#chapter-4-operations-benchmark-benchops):** Evaluates isolated visualization operations across three models, covering plugin selection, structured XML plugins, help-text and schema sensitivity, and Vega-Lite tool design ablations.
-- **[Chapter 5 (End-to-End Visualization Scenarios)](#chapter-5-end-to-end-visualization-scenarios):** Presents the 43-scenario multi-turn evaluation suite, analyzes failure patterns and the gap against BenchOps, and compares Olit directly with JupyterLite AI and Vintent on an identical task.
+- **[Chapter 3 (System Design and Methodology)](#chapter-3-system-design-and-methodology):** Details Orbit Lite (Olit)'s browser architecture, human-in-the-loop governance, the dynamic Skills Router, the dual-pathway visualization engine, the visualization structure spectrum, and session persistence.
+- **[Chapter 4 (Galaxy BenchOps)](#chapter-4-galaxy-benchops):** Evaluates isolated visualization operations using **Galaxy BenchOps** across three models, covering plugin selection, structured XML plugins, help-text and schema sensitivity, and Vega-Lite tool design ablations.
+- **[Chapter 5 (End-to-End Visualization Scenarios)](#chapter-5-end-to-end-visualization-scenarios):** Presents the 43-scenario multi-turn evaluation suite, analyzes failure patterns and the gap against Galaxy BenchOps, and illustrates how Olit relates to its predecessors JupyterLite AI and Vintent on a shared prompt.
 - **[Chapter 6 (Selected Scenario Case Studies)](#chapter-6-selected-scenario-case-studies):** Walks through seven representative multi-turn case studies spanning Vega-Lite analytics, Pyodide format repair and clustering, Kepler.gl maps, IGV genomic tracks, and NGL 3D protein structures.
 - **[Chapter 7 (Discussion and Conclusion)](#chapter-7-discussion-and-conclusion):** Synthesizes evidence for the dual-pathway architecture, discusses intentional design trade-offs and observed failure modes, outlines threats to validity and future work, and concludes the thesis.
 
@@ -202,25 +202,22 @@ Large Language Models overcame many of the lexical and syntactic limits of earli
 
 Olit sits at the intersection of these traditions: it combines declarative Vega-Lite specifications and Galaxy's native visualization plugins (`kepler`, `igv`, `ngl`, `plotly`) with in-browser Pyodide data preparation so messy multi-file scientific datasets can be cleaned and visualized inside Galaxy's history model.
 
-### 2.3 Where Does the Agent Live? Orbit, Orbit Lite, and Browser-Native Execution
+### 2.3 Where Does the Agent Live? Orbit Lite and Browser-Native Execution
 
 The integration of artificial intelligence into the Galaxy ecosystem centers on a fundamental architectural question: *Where does the AI agent live, and who owns its execution environment?*
 
-#### 2.3.1 Shared Orbit Core Across Two Runtimes
+#### 2.3.1 Browser-Native Adaptation of Orbit and Predecessor Inspiration
 
-Rather than maintaining two separate agents, **Orbit** and **Orbit Lite (Olit)** are two runtime environments for the same Galaxy AI agent. Olit runs Orbit's agent code directly without modification and uses its conversational interface; both environments share the same agent loop, Skills router, `@galaxyproject/galaxy-ops` layer, and visualization tools (`vega_dataset` and `save_visualization`). The differences between them come down to the host environment and runtime-specific features (Table 2.1):
+Rather than maintaining two separate agents, **Orbit Desktop** and **Orbit Lite (Olit)** run the same Galaxy AI agent in two host environments. Olit runs Orbit's agent code directly without modification and uses its conversational interface; both environments share the same agent loop, Skills router, `@galaxyproject/galaxy-ops` layer, and visualization tools (`vega_dataset` and `save_visualization`). While Orbit Desktop runs locally on a host machine with shell and Conda access (Table 2.1), **Olit** runs inside the user's browser as a standard Galaxy visualization plugin—requiring no local installation, treating **Galaxy itself as its operating system**, authenticating via ambient browser session cookies, running lightweight Python in **Pyodide**, and rendering interactive charts in its Artifact Pane.
 
-- **Orbit (Linux Runtime):** Runs on Linux with direct access to a local shell, system Python or Conda environments, containers, and automated CI workflows, authenticating with Galaxy API keys.
-- **Orbit Lite / Olit (Browser Runtime):** Runs inside the user's browser as a standard Galaxy visualization plugin, requiring no local installation, treating **Galaxy itself as its operating system**, authenticating via ambient browser session cookies, running lightweight Python in **Pyodide**, and rendering interactive charts in its Artifact Pane.
+Olit's design draws directly on two browser-native predecessors: **JupyterLite AI** (alongside **Jupyternaut** in the Jupyter ecosystem), which demonstrated that an AI assistant and a WebAssembly-backed Python environment can run completely inside the browser next to interactive notebooks, and **Vintent**, Galaxy's earlier intent-driven single-dataset charting plugin.
 
-The idea of running Orbit directly in the browser was inspired by **JupyterLite AI** (alongside **Jupyternaut** in the Jupyter ecosystem), which showed that an AI assistant and a WebAssembly-backed Python environment can run completely inside the browser next to interactive notebooks. JupyterLite AI served as the prime example behind bringing this browser-native model into Galaxy.
+**Table 2.1:** Shared Orbit Components vs. Runtime-Specific Capabilities in Orbit Desktop and Olit
 
-**Table 2.1:** Shared Orbit Components vs. Runtime-Specific Capabilities in Orbit and Olit
-
-| Layer / Dimension | Orbit (Linux Runtime) | Olit (Browser Runtime) |
+| Layer / Dimension | Orbit Desktop | Olit (Browser Runtime) |
 | :--- | :--- | :--- |
 | **Shared Components** | Orbit agent implementation, chat UI, Skills router, `@galaxyproject/galaxy-ops`, visualization tools | Same Orbit agent implementation, chat UI, Skills router, `@galaxyproject/galaxy-ops`, visualization tools |
-| **Operating Environment** | Linux host with shell and CI support | Web browser tab inside Galaxy (Galaxy as OS) |
+| **Operating Environment** | Local host machine with shell and CI support | Web browser tab inside Galaxy (Galaxy as OS) |
 | **Python Execution** | System Python / Conda | In-browser Pyodide (WebAssembly) |
 | **Delivery & Auth** | Local installation, Galaxy API keys | Zero-installation Galaxy plugin, browser session cookies |
 | **Runtime-Specific Features** | Local binaries, containers, shell scripting | Browser Artifact Pane, Vega-Embed rendering, OPFS/SQLite & Galaxy Visualization session persistence |
@@ -256,13 +253,13 @@ Autonomous scientific agents interact with sensitive biological datasets and sha
 
 ### 3.1 System Architectural Overview
 
-Galaxy AI centers on a single agent—**Orbit**—running either on Linux (**Orbit**) or inside the user's browser within Galaxy (**Olit**). Figure 3.1 outlines this macro-level topology, separating shared components (Galaxy core, `@galaxyproject/galaxy-ops`, Orbit's agent core, shared skills, and visualization tools) from runtime-specific environments and the evaluation harness.
+Orbit Lite (**Olit**) adapts Galaxy's Orbit agent core to run directly inside the user's browser within Galaxy. Figure 3.1 outlines the macro-level ecosystem topology, separating shared components (Galaxy core, `@galaxyproject/galaxy-ops`, Orbit's agent core, shared skills, and visualization tools) from Olit's browser-specific capabilities and the evaluation harness.
 
 <div align="center">
 
 ![Galaxy AI Ecosystem Architecture](figures/arch_ecosystem.svg)
 
-*Figure 3.1: Macro-level architecture of the Galaxy AI ecosystem, illustrating Orbit's shared agent core running in both the Linux runtime (Orbit) and the browser runtime (Olit).*
+*Figure 3.1: Macro-level architecture of the Galaxy AI ecosystem, showing how Olit runs the shared Orbit agent core inside the browser alongside its browser-specific visualization and Pyodide capabilities.*
 
 </div>
 
@@ -285,13 +282,12 @@ The browser runtime is split into two main parts:
 
 #### 3.1.2 The Shared Operation Layer: @galaxyproject/galaxy-ops and galaxy-mcp
 
-Tool execution across both runtime environments relies on `@galaxyproject/galaxy-ops`, a shared TypeScript library defining typed operations for Galaxy's REST API—covering dataset retrieval, history inspection, tool parameters, workflow runs, and visualizations:
+Tool execution in Olit relies on `@galaxyproject/galaxy-ops`, a shared TypeScript library defining typed operations for Galaxy's REST API—covering dataset retrieval, history inspection, tool parameters, workflow runs, and visualizations:
 
 1. **Browser Runtime (Olit):** Bundles `@galaxyproject/galaxy-ops` inside the background Web Worker and sends authenticated REST calls using ambient Galaxy session cookies, without manual API key setup.
-2. **Linux Runtime (Orbit):** Imports `@galaxyproject/galaxy-ops` within Node.js on a host machine, authenticating with Galaxy API keys alongside local shell and CI tooling.
-3. **Model Context Protocol Integration (`galaxy-mcp`):** Wraps `@galaxyproject/galaxy-ops` inside a standard MCP server so external clients (such as Claude Desktop or IDE agents) can invoke the exact same operations over JSON-RPC.
+2. **Host & MCP Clients (`Orbit Desktop` and `galaxy-mcp`):** Reuse the same operation library in Node.js (authenticating with Galaxy API keys) or behind an MCP server so external clients invoke identical operations over JSON-RPC.
 
-Using one shared operation library guarantees consistent tool schemas, parameter checks, and API calls across Orbit, Olit, and third-party MCP clients.
+Using one shared operation library guarantees consistent tool schemas, parameter checks, and API calls across Olit and the broader Galaxy AI ecosystem.
 
 ### 3.2 Human-in-the-Loop Governance
 
@@ -356,13 +352,13 @@ Because the browser runtime owns the agent execution state, Olit combines local 
 
 ---
 
-## Chapter 4: Operations Benchmark (BenchOps)
+## Chapter 4: Galaxy BenchOps
 
 ### 4.1 Benchmark Design and Evaluation Protocol
 
-Live multi-turn scenarios on a Galaxy server evaluate the complete browser workflow, but they are slow, subject to remote job queues, and expensive to sweep across hundreds of plugin parameters and design ablations. To measure visualization configuration accuracy systematically across hundreds of cases and multiple models, we first evaluate Olit's visualization operation layer using **BenchOps**. All figures in Chapters 4 and 5 are generated directly from recorded benchmark snapshots by the evaluation reporting script, so every chart can be regenerated whenever prompts, tool definitions, or models change.
+Live multi-turn scenarios on a Galaxy server evaluate the complete browser workflow, but they are slow, subject to remote job queues, and expensive to sweep across hundreds of parameters and tool designs. To address this, we evaluate Olit's visualization operation layer using **Galaxy BenchOps**, a general-purpose framework for testing model and operation-layer performance in Galaxy. While this chapter applies Galaxy BenchOps to visualization operations across hundreds of cases and multiple models, its design is not tied to visualization alone: any Galaxy operation can be tested in the same way, and Galaxy BenchOps is already being used beyond visualization to evaluate `collection_builder` operations. All figures in Chapters 4 and 5 are generated directly from recorded benchmark snapshots by the evaluation reporting script, so every chart can be regenerated whenever prompts, tool definitions, or models change.
 
-BenchOps runs Olit's production tool layer against a lightweight local mock API that serves fixed dataset metadata, history listings, reference tables, and real Galaxy plugin XML definitions. Each test provides the model with the exact dataset and plugin information it receives in production and asks it to choose a visualization plugin, configure plugin settings and tracks, write a Vega-Lite specification, or decline when a request cannot be satisfied by the data or plugin.
+Galaxy BenchOps runs Olit's production tool layer against a lightweight local mock API that serves fixed dataset metadata, history listings, reference tables, and real Galaxy plugin XML definitions. Each test provides the model with the exact dataset and plugin information it receives in production and asks it to choose a visualization plugin, configure plugin settings and tracks, write a Vega-Lite specification, or decline when a request cannot be satisfied by the data or plugin.
 
 Every benchmark case runs **3 times** per model across three LLMs (`gemma-4-31b-it`, `gpt-oss-120b`, and `qwen-3.8-27b`) and is graded automatically:
 - **Validity and Single Retry:** Olit's validator checks every tool call on the first attempt; if rejected, the model receives the validation error message and gets one retry round.
@@ -510,9 +506,9 @@ Figures 5.1–5.3 report the end-to-end scenario pass rates, cases solved in at 
 
 Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pass rate, **41/43** scenarios solved, including `15/15` on Kepler.gl, `4/4` on IGV, `2/2` on NGL, and `9/10` on Vega-Lite), though it requires more model exchanges per passing run (median `7` vs. `5` on `gpt-oss-120b` and `6` on `gemma-4-31b-it`). `gpt-oss-120b` solves **36/43** scenarios (**67%** pass rate, `0` timeouts), while `gemma-4-31b-it` solves **24/43** scenarios (**50%** pass rate). Notably, `gemma-4-31b-it` performs strongly on IGV (`4/4`, 100%), plugin selection (`4/4`, 100%), and Vega-Lite (`8/10`, 73% pass—ahead of `gpt-oss-120b`'s 50%), yet drops sharply on Kepler.gl (`4/15`, 18%) and NGL (`0/2`, 0%).
 
-### 5.3 End-to-End Failure Analysis and Gap Against BenchOps
+### 5.3 End-to-End Failure Analysis and Gap Against Galaxy BenchOps
 
-Comparing Chapter 4 (BenchOps) with Section 5.2 reveals a striking gap: `gemma-4-31b-it` scored **88%** on Kepler.gl and **78%** on NGL in single-turn BenchOps, yet fell to **18%** on Kepler.gl and **0%** on NGL in full end-to-end scenarios. Figure 5.4 and Tables 5.1–5.2 trace exactly why full scenario runs fail.
+Comparing Chapter 4 (Galaxy BenchOps) with Section 5.2 reveals a striking gap: `gemma-4-31b-it` scored **88%** on Kepler.gl and **78%** on NGL in single-turn Galaxy BenchOps, yet fell to **18%** on Kepler.gl and **0%** on NGL in full end-to-end scenarios. Figure 5.4 and Tables 5.1–5.2 trace exactly why full scenario runs fail.
 
 <div align="center">
 
@@ -541,9 +537,9 @@ Comparing Chapter 4 (BenchOps) with Section 5.2 reveals a striking gap: `gemma-4
 
 This contrast illustrates why both benchmarks are necessary: BenchOps isolates schema comprehension and tool-contract design cleanly, while end-to-end scenarios uncover stateful multi-turn behaviors—such as Galaxy returning stringified defaults that trigger infinite retry loops in literal-following models, or models skipping persistence tools when responding in free-form chat.
 
-### 5.4 Cross-Agent Comparison on Identical Data and Prompt
+### 5.4 Illustrative Comparison with Predecessors: JupyterLite AI and Vintent
 
-To compare how different browser-resident AI assistants inside Galaxy handle the exact same data-enrichment and visualization request, we evaluate **JupyterLite AI (Jupyternaut)**, **Vintent**, and **Olit** on the identical task using `2019.csv` (World Happiness 2019) and `all.csv` (ISO-3166 country-to-region mapping) with the exact same prompt:
+This section offers a qualitative side-by-side walkthrough illustrating how **Olit** builds on two browser-native predecessors that inspired its design—**JupyterLite AI (Jupyternaut)** and **Vintent**—when all three are given the same multi-file enrichment and plotting task inside Galaxy using `2019.csv` (World Happiness 2019) and `all.csv` (country-to-region mapping):
 
 > *Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title.*
 
@@ -577,7 +573,7 @@ To compare how different browser-resident AI assistants inside Galaxy handle the
 
 </div>
 
-**Summary of Comparison:** While **Vintent** is restricted to single-dataset charting without cross-file Python merging, both **JupyterLite AI** and **Olit** successfully complete the multi-file enrichment and 5-region visualization; **JupyterLite AI** produces a static notebook figure inside a code-cell workflow, whereas **Olit** keeps the workflow inside Galaxy's history model and outputs an interactive, dataset-backed Vega-Lite chart.
+**Takeaway:** This walkthrough illustrates how Olit combines ideas from both predecessors: like **JupyterLite AI**, it uses in-browser Pyodide to inspect and merge multiple history datasets (`2019.csv` + `all.csv`), while like **Vintent**, it stays integrated inside Galaxy's visualization and history framework—producing an interactive, dataset-backed Vega-Lite chart instead of a static notebook figure or a single-dataset fallback.
 
 ---
 
@@ -878,15 +874,15 @@ Separating intentional design boundaries from genuine defects yields five recurr
 
 Several practical limitations bound the conclusions of this evaluation and point toward clear next steps:
 
-- **Model and Snapshot Coverage:** Our large-scale BenchOps and 43-scenario evaluations cover three open-weight models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), while individual case studies also exercised Gemini models during live development. Evaluating frontier proprietary models and newer open-weight releases through the same automated reporting pipeline will test whether string-coercion retry loops persist across model families.
+- **Extending Galaxy BenchOps Across Galaxy Operations and Models:** The large-scale Galaxy BenchOps and 43-scenario evaluations cover three open-weight models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), while individual case studies also exercised Gemini models during live development. Because Galaxy BenchOps is a general framework—already being applied beyond visualization to `collection_builder` operations—future work can extend it to additional Galaxy tool families and newer frontier or open-weight models through the same automated reporting pipeline.
 - **Typed Plugin Round-Tripping and Upstream XML Hygiene:** Normalizing Galaxy's stringified numeric and boolean defaults at the plugin API or operation-layer boundary—and auditing plugin XML options against client renderer support (such as `igv.xml`'s `cnv` option)—would immediately eliminate the largest source of multi-turn timeouts observed in Chapter 5.
 - **Expanded Multi-Turn Coverage and Browser UI Evaluation:** Adding multi-turn progression scenarios for additional plugins (such as multi-panel Plotly workflows) and pairing automated config grading with rendered visual verification (checking non-empty canvas output directly inside the browser) will further close the gap between schema validity and visual correctness.
 
 ### 7.5 Conclusion
 
-This thesis investigated how reliably AI visualization agent tools in Orbit—evaluated through its browser-native Galaxy runtime, Orbit Lite (Olit)—can prepare and visualize scientific datasets without server-side agent containers or local installation. Building on the lineage of assisted visualization systems from pre-LLM recommenders and NLIs to tool-augmented agents, Olit pairs Orbit's unmodified agent core with in-browser Pyodide data preparation and a two-tier structured visualization layer (`save_visualization` for specialized Galaxy display plugins and controlled, validated, field-verified `vega_dataset` specifications for custom statistical charts).
+This thesis investigated how reliably AI visualization agent tools in **Orbit Lite (Olit)** can prepare and visualize scientific datasets inside Galaxy without server-side agent containers or local installation. Building on browser-native predecessors such as JupyterLite AI and Vintent, Olit pairs Orbit's unmodified agent core with in-browser Pyodide data preparation and a two-tier structured visualization layer (`save_visualization` for specialized Galaxy display plugins and controlled, validated, field-verified `vega_dataset` specifications for custom statistical charts).
 
-Across 335 BenchOps cases, 43 end-to-end multi-turn scenarios, a direct cross-agent comparison against JupyterLite AI and Vintent, and seven detailed scientific case studies, our results show a clear empirical pattern: **structure and validation are decisive**. Structured Galaxy XML plugins reach `78–98%` single-turn reliability, while adding controlled data loading, schema validation, and field verification to `vega_dataset` boosts pass rates by `14–22 pp` and virtually eliminates silent empty charts. At the same time, comparing component-level BenchOps results against full end-to-end runs demonstrates that single-turn accuracy alone is not sufficient: subtle API schema mismatches, plugin description bugs, and multi-turn retry loops can degrade performance sharply unless caught by end-to-end evaluation. Together, these findings provide both an empirical baseline and concrete engineering guidelines for reliable, reproducible, browser-native AI visualization in Galaxy.
+To evaluate these capabilities systematically, we conducted component-level testing using **Galaxy BenchOps**—a reusable framework for benchmarking model and operation-layer performance in Galaxy that also generalizes beyond visualization to operations such as `collection_builder`—alongside a 43-scenario end-to-end visualization suite and seven detailed multi-turn case studies. Across 335 Galaxy BenchOps visualization cases and 129 end-to-end runs per model, our results show a clear empirical pattern: **structure and validation are decisive**. Structured Galaxy XML plugins reach `78–98%` single-turn reliability, while adding controlled data loading, schema validation, and field verification to `vega_dataset` boosts pass rates by `14–22 pp` and virtually eliminates silent empty charts. At the same time, comparing component-level Galaxy BenchOps results against full end-to-end runs demonstrates that single-turn accuracy alone is not sufficient: subtle API schema mismatches, plugin description bugs, and multi-turn retry loops can degrade performance sharply unless caught by end-to-end evaluation. Together, these empirical findings provide concrete engineering guidelines for reliable, reproducible, browser-native AI visualization in Galaxy.
 
 ---
 
