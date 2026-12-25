@@ -16,7 +16,7 @@ Within the Galaxy ecosystem, **Orbit Desktop** and **Orbit Lite (Olit)** provide
 
 In Olit, the agent keeps researchers in the loop through a *Plan First, Run Second* workflow, shared `@galaxyproject/galaxy-ops` operations, and an on-demand Skills Router that guides declarative charting (`vega_dataset`) and Galaxy's built-in visualization plugins (`save_visualization`).
 
-The primary contribution of this thesis is a systematic empirical evaluation of these visualization agent tools and in-browser data preparation in Galaxy across three complementary levels: component-level evaluations using **Galaxy BenchOps**—a general-purpose framework for testing model and operation-layer performance across Galaxy, already being applied beyond visualization to operations such as `collection_builder`—covering 335 visualization cases and Vega-Lite tool ablations across three models, a **43-scenario end-to-end evaluation suite**, and **seven multi-turn scenario case studies** spanning tabular analytics, geospatial maps, genomic tracks, and 3D macromolecular structures. Together, these results quantify how structured schemas and client-side validation improve chart reliability, expose failure modes that only emerge across multi-turn sessions, and define practical boundaries for AI-assisted scientific visualization in Galaxy.
+The primary contribution of this thesis is a systematic empirical evaluation of these visualization agent tools and in-browser data preparation in Galaxy across three complementary levels: component-level evaluations using **Galaxy BenchOps** (a general-purpose framework for testing model and operation-layer performance across Galaxy, already being applied beyond visualization to operations such as `collection_builder`) covering 335 visualization cases and Vega-Lite tool ablations across three models, a **43-scenario end-to-end evaluation suite**, and **seven multi-turn scenario case studies** spanning tabular analytics, geospatial maps, genomic tracks, and 3D macromolecular structures. Together, these results quantify how structured schemas and client-side validation improve chart reliability, expose failure modes that only emerge across multi-turn sessions, and define practical boundaries for AI-assisted scientific visualization in Galaxy.
 
 ---
 
@@ -81,7 +81,7 @@ The primary contribution of this thesis is a systematic empirical evaluation of 
 
 ### 1.1 Computational Challenges in Modern Bioinformatics
 
-High-throughput technologies—such as next-generation sequencing, single-cell transcriptomics, and mass spectrometry-based proteomics—have turned biological research into a heavily data-driven field. Today, a single study can easily generate gigabytes of raw genomic reads. Extracting meaningful biological insights from these datasets requires complex analytical pipelines, involving steps like quality control, reference alignment, statistical normalization, and variant calling.
+High-throughput technologies, such as next-generation sequencing, single-cell transcriptomics, and mass spectrometry-based proteomics, have turned biological research into a heavily data-driven field. Today, a single study can easily generate gigabytes of raw genomic reads. Extracting meaningful biological insights from these datasets requires complex analytical pipelines, involving steps like quality control, reference alignment, statistical normalization, and variant calling.
 
 To make high-performance computing more accessible, the bioinformatics community has widely adopted workflow management platforms such as Nextflow [[2]](#bibliography) and Galaxy [[4]](#bibliography). **Galaxy** is a leading web-based example: an open-source platform designed for reproducible and transparent analysis. It allows researchers to run thousands of command-line tools without needing to manage Unix systems, compile packages, or handle software containers. Through its visual workflow canvas and built-in metadata tracking, Galaxy automatically records the provenance of every dataset.
 
@@ -95,9 +95,9 @@ As a result, researchers often have to rely heavily on dedicated bioinformaticia
 
 ### 1.2 From Assisted Visualization to Autonomous AI Agents
 
-Helping users turn raw data into effective visualizations is a long-standing problem that predates Large Language Models by several decades. Early assisted visualization systems relied on formal perceptual rules, constraint solvers, and grammar-based chart recommendation engines to map table columns automatically onto visual encodings, followed by pre-LLM natural-language interfaces (NLIs) that translated English queries into structured chart specifications. *(Examples will be researched and added.)* Although these pre-LLM systems guaranteed valid visual encodings within their supported grammars, they were generally restricted to clean, single-table inputs and could not inspect messy scientific files, repair formatting errors, join external reference tables, or orchestrate multi-step analysis workflows.
+Helping users turn raw data into effective visualizations is a long-standing problem that predates Large Language Models by several decades. Early assisted visualization systems did not rely on natural language at all; instead, they inspected the data types of a table (such as categories, numbers, or dates) and applied perceptual design rules to choose suitable chart types automatically. Foundational systems such as **APT** [[11]](#bibliography) selected visual encodings using formal rules about how accurately humans perceive position, length, and color, while exploratory tools such as **Voyager** [[14]](#bibliography) extended this idea by automatically generating a browsable gallery of recommended charts so analysts could inspect a dataset from multiple angles. A second generation of pre-LLM tools introduced natural-language interfaces (NLIs) that let users describe a desired plot in plain English: **DataTone** [[10]](#bibliography) parsed text queries and presented small interactive dropdown controls whenever a phrase could refer to more than one column or chart choice, and **NL4DV** [[13]](#bibliography) provided a reusable Python toolkit that translated English questions over tabular files directly into structured Vega-Lite chart specifications. Although these pre-LLM systems reliably produced valid charts within their built-in rules, they generally assumed clean, single-table inputs and could not inspect messy scientific files, fix formatting issues, join external reference tables, or run multi-step workflows.
 
-Modern Large Language Models (LLMs) and autonomous software agents expand what assisted visualization can do. By interleaving reasoning with external tool calls, LLM-based agents can decompose multi-turn requests, inspect file schemas, clean and reshape data, configure domain-specific viewers, and recover from validation errors. *(Examples will be researched and added.)*
+Modern Large Language Models (LLMs) and autonomous software agents expand what assisted visualization can do. LLM-based charting tools such as **Chat2VIS** [[12]](#bibliography) and **LIDA** [[9]](#bibliography) removed the need for hand-crafted language parsers by generating executable plotting scripts or chart specifications directly from free-form English prompts and table summaries. Tool-augmented LLM agents go one step further: by interleaving reasoning with external tool calls, they can decompose multi-turn requests, inspect file schemas, clean and reshape data, configure specialized domain viewers, and recover from validation errors.
 
 Despite these developments, deploying AI agents within established bioinformatics platforms introduces several technical challenges:
 
@@ -112,7 +112,7 @@ The Galaxy Project developed **Orbit** as its native AI agent and conversational
 1. **Orbit Desktop:** Runs the agent locally on a host machine, giving researchers and developers access to local shells, system Python or Conda environments, and automated CI workflows.
 2. **Orbit Lite (Olit):** Runs the same Orbit agent and chat interface directly inside the user's web browser as a standard Galaxy visualization plugin.
 
-Throughout the remainder of this thesis, we focus on **Orbit Lite (Olit)**. Olit's main contribution is bringing Orbit into the browser within Galaxy—communicating through Galaxy's REST APIs and an in-browser WebAssembly Python environment (Pyodide)—which removes local installation overhead, keeps credentials client-side, and adds browser-native visualization features while using Galaxy itself as the operating system.
+Throughout the remainder of this thesis, we focus on **Orbit Lite (Olit)**. Olit's main contribution is bringing Orbit into the browser within Galaxy, communicating through Galaxy's REST APIs and an in-browser WebAssembly Python environment (Pyodide), which removes local installation overhead, keeps credentials client-side, and adds browser-native visualization features while using Galaxy itself as the operating system.
 
 ### 1.4 Problem Statement and Research Objectives
 
@@ -138,7 +138,7 @@ To address these research questions, the thesis sets out four primary technical 
 The primary contributions of this thesis are as follows:
 
 - **Component-Level Evaluation with Galaxy BenchOps:** We evaluate Olit's visualization operations using **Galaxy BenchOps**, a general-purpose benchmark framework for testing LLM and operation-layer performance across Galaxy (also used beyond visualization for operations such as `collection_builder`). Across 335 visualization cases and Vega-Lite tool ablations on three models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), these experiments quantify the advantage of structured Galaxy plugins, XML help texts, schema fixes, and the `-14` to `-22 pp` cost of removing Vega-Lite validation.
-- **Analysis of Orbit Lite (Olit)'s Visualization Architecture:** We analyze **Orbit Lite (Olit)**—a browser-native runtime for Galaxy's agent inspired by JupyterLite AI and Vintent—and frame its dual-pathway visualization layer (`save_visualization` and `vega_dataset`) along a four-tier structure-versus-flexibility spectrum.
+- **Analysis of Orbit Lite (Olit)'s Visualization Architecture:** We analyze **Orbit Lite (Olit)**, a browser-native runtime for Galaxy's agent inspired by JupyterLite AI and Vintent, and frame its dual-pathway visualization layer (`save_visualization` and `vega_dataset`) along a four-tier structure-versus-flexibility spectrum.
 - **End-to-End Scenario Suite and Multi-Turn Case Studies:** We evaluate a 43-scenario end-to-end visualization suite alongside seven detailed multi-turn case studies (covering Vega-Lite, Plotly, Kepler.gl, IGV, and NGL), surfacing concrete bugs in plugin descriptions, schema round-tripping, and retry loops.
 
 ### 1.6 Thesis Organization
@@ -170,7 +170,7 @@ In Galaxy, the main workspace for any analysis is the **History**. A history act
 - A specific file datatype (e.g., `fastq.gz`, `bam`, `tabular`, `vcf`) that determines which downstream tools can process it;
 - A direct link to the job that created it, recording the exact tool version, parameters, standard output, and execution environment.
 
-To track this information, Galaxy structures dataset provenance as a directed acyclic graph (DAG). This means that for any given file or final result, the system can easily trace its entire lineage—identifying every previous tool, parameter setting, and source file that contributed to its creation.
+To track this information, Galaxy structures dataset provenance as a directed acyclic graph (DAG). This means that for any given file or final result, the system can easily trace its entire lineage, identifying every previous tool, parameter setting, and source file that contributed to its creation.
 
 #### 2.1.2 Tool Models and Metadata Discovery
 
@@ -180,29 +180,35 @@ Beyond individual tools, the **Intergalactic Workflow Commission** (IWC) curates
 
 #### 2.1.3 The Galaxy Visualization Framework
 
-Visual inspection is vital for assessing data quality and interpreting statistical distributions. Galaxy provides an integrated visualization subsystem capable of rendering datasets through client-side browser plugins—including genome browsers (IGV), 3D molecular structure viewers (NGL, Mol*), geospatial map viewers (Kepler.gl), and statistical charting packages (Plotly)—and saving configured views as persistent, shareable Galaxy Visualization objects. Because Galaxy's declarative visualization plugin framework (**Galaxy Charts**) is central to how Olit discovers and configures these viewers, Chapter 3 examines its architecture, plugin catalog, and typed XML contract in detail.
+Visual inspection is vital for assessing data quality and interpreting statistical distributions. Galaxy provides an integrated visualization subsystem capable of rendering datasets through client-side browser plugins, including genome browsers (IGV [[16]](#bibliography)), 3D molecular structure viewers (NGL [[17]](#bibliography), Mol*), geospatial map viewers (Kepler.gl), and statistical charting packages (Plotly), and saving configured views as persistent, shareable Galaxy Visualization objects. Because Galaxy's declarative visualization plugin framework (**Galaxy Charts**) is central to how Olit discovers and configures these viewers, Chapter 3 examines its architecture, plugin catalog, and typed XML contract in detail.
 
 ### 2.2 Assisted Visualization Systems: From Rule-Based Recommenders to LLM Agents
 
-Research on assisting users in constructing effective visualizations spans three major generations—from formal rule-based recommenders and pre-LLM natural-language interfaces to modern tool-augmented LLM agents.
+Research on assisting users in constructing effective visualizations spans three major generations, from formal rule-based recommenders and pre-LLM natural-language interfaces to modern tool-augmented LLM agents.
 
 #### 2.2.1 Rule- and Constraint-Based Visualization Recommenders (Pre-LLM)
 
-Long before Large Language Models, visualization researchers developed automated systems that infer visual encodings from data types and perceptual effectiveness principles. *(Examples will be researched and added.)*
+Long before Large Language Models, visualization researchers built automated tools to answer a practical question: given a data table, which chart type and visual channels best represent its columns without misleading the reader?
 
-These pre-LLM systems achieve high structural validity because every output is constructed within a closed grammar or constraint space. However, they generally assume that input tables are already clean, single-file, and appropriately shaped, offering little support for format repair, multi-file joins, statistical preprocessing, or specialized non-tabular scientific viewers.
+- **APT (A Presentation Tool)** [[11]](#bibliography) was the foundational system in this area. Rather than letting users pick a chart manually, APT treated chart design as a rule-based search guided by two principles: *expressiveness* (a chart should show all facts in the data and nothing false) and *effectiveness* (more important variables should be mapped to visual channels that humans judge more accurately, such as spatial position over color shade). Given a relational table and its field types, APT automatically synthesized a valid chart design that satisfied both criteria.
+- **Voyager** [[14]](#bibliography) brought automated recommendation into interactive data exploration. Instead of predicting a single "best" chart, Voyager profiled the statistical properties of each column and combined them with perceptual ranking rules to produce a browsable gallery of candidate visualizations. Analysts could scan distributions and pairwise relationships immediately and refine the gallery by selecting fields of interest.
+
+Both systems illustrate the main strength and limitation of pre-LLM recommenders. Because every chart is constructed inside a fixed grammar and rule set, the resulting specifications are syntactically valid and perceptually sound. Within bioinformatics specifically, widely used non-LLM web platforms such as **SRplot** [[15]](#bibliography) adopt a related template-driven model, offering over 120 point-and-click biological plotting forms (such as heatmaps, volcano plots, and PCA). However, both general recommenders and template platforms assume that the user already has a single, clean, ready-to-plot table; they do not repair malformed scientific files, merge multiple datasets, compute derived statistics, or configure specialized non-tabular viewers such as genome browsers or 3D molecular structures inside an analysis workflow.
 
 #### 2.2.2 Pre-LLM Natural-Language Visualization Interfaces (NLIs)
 
-A parallel line of pre-LLM work focused on letting users specify charts in plain English through natural-language parsers, ambiguity widgets, and grammar-backed visualization targets. *(Examples will be researched and added.)*
+While recommenders reduced the effort of picking visual encodings, users still had to navigate graphical menus and shelves to express specific analytical questions. A parallel line of pre-LLM research therefore explored **natural-language interfaces (NLIs)** that let users request charts in plain English using classical natural-language parsers and rule-based intent mapping:
 
-Pre-LLM NLIs demonstrated the value of multi-turn refinement and declarative chart targets, but their reliance on hand-crafted grammars and lexical rules made them brittle on domain-specific bioinformatics terminology, irregular column names, and tasks that require intermediate computation before plotting.
+- **DataTone** [[10]](#bibliography) focused on a core challenge of human language: everyday requests are often ambiguous (for instance, a word like "region" or "rate" might match multiple columns, or a comparison might fit either a bar chart or a map). Rather than guessing silently and producing the wrong plot, DataTone parsed the user's query into a best-effort chart and displayed lightweight interactive *ambiguity widgets* next to the chart so the user could immediately clarify which column, aggregation, or visual encoding they meant.
+- **NL4DV** [[13]](#bibliography) made natural-language chart generation reusable for application developers. Delivered as a Python toolkit, NL4DV accepts a tabular dataset and an English query, runs linguistic parsing and lexical matching to detect referenced columns and analytical tasks, and outputs a scored list of structured **Vega-Lite** [[18]](#bibliography) JSON specifications rather than raw drawing code.
+
+Pre-LLM NLIs proved two lessons that remain central today: users benefit from iterative refinement, and targeting a structured chart grammar such as Vega-Lite keeps outputs verifiable. Yet because these systems relied on hand-crafted linguistic rules and string matching against column headers, they struggled with unfamiliar bioinformatics terminology, messy or cryptic column names, and requests that required intermediate data transformations before a chart could even be drawn.
 
 #### 2.2.3 LLM-Assisted Visualization and Scientific Agents
 
-Large Language Models overcame many of the lexical and syntactic limits of earlier NLIs while enabling tool-augmented reasoning loops such as **ReAct** (Reasoning + Acting) [[7]](#bibliography) and **Toolformer** [[8]](#bibliography):
+Large Language Models removed much of the brittleness of rule-based parsers because they can interpret free-form phrasing, domain terminology, and multi-step instructions without hand-written grammars. Combined with tool-augmented reasoning loops such as **ReAct** (Reasoning + Acting) [[7]](#bibliography) and **Toolformer** [[8]](#bibliography), this led to two closely related lines of work:
 
-- **LLM Charting Systems:** Recent LLM-based charting tools translate natural-language queries into plotting scripts or chart specifications across domains. *(Examples will be researched and added.)* However, unconstrained script generation frequently hallucinates column names, drops provenance links, or produces static figures that are difficult to verify automatically.
+- **LLM Charting Systems:** Instead of mapping words through rigid linguistic rules, LLM charting tools pass table metadata and user prompts directly to a language model. **Chat2VIS** [[12]](#bibliography) takes a natural-language request together with a lightweight description of a table's columns and types, prompts an LLM to write an executable Python plotting script, and renders the resulting figure, demonstrating that general-purpose LLMs can handle complex phrasing and chart customization with minimal custom NLP engineering. **LIDA** [[9]](#bibliography) structures this process into an explicit multi-stage pipeline: it first summarizes the dataset into a compact profile, then proposes candidate analytical goals, generates visualization code across multiple libraries (including Matplotlib and Vega-Lite), and uses an automated evaluation and repair loop to fix syntax or design issues. Even with such pipelines, however, generating unconstrained plotting scripts carries practical risks for scientific work: models can hallucinate column names, produce static images that lose interactive exploration, or run ad-hoc code that is disconnected from reproducible dataset provenance.
 - **Domain-Specific Scientific Agents:** In chemistry and molecular biology, **ChemCrow** [[1]](#bibliography) integrates specialized chemistry tools with an LLM core for synthesis planning, while **GeneGPT** [[6]](#bibliography) augments language models with NCBI Web APIs for real-time database queries. Yet most scientific agents operate as standalone CLI tools or notebook wrappers outside established workflow platforms like Galaxy, where dataset provenance, institutional compute allocation, and audit trails are mandatory.
 
 Olit sits at the intersection of these traditions: it combines declarative Vega-Lite specifications and Galaxy's native visualization plugins (`kepler`, `igv`, `ngl`, `plotly`) with in-browser Pyodide data preparation so messy multi-file scientific datasets can be cleaned and visualized inside Galaxy's history model.
@@ -213,11 +219,9 @@ The integration of artificial intelligence into the Galaxy ecosystem centers on 
 
 #### 2.3.1 Browser-Native Adaptation of Orbit and Predecessor Inspiration
 
-Rather than maintaining two separate agents, **Orbit Desktop** and **Orbit Lite (Olit)** run the same Galaxy AI agent in two host environments. Olit runs Orbit's agent code directly without modification and uses its conversational interface; both environments share the same agent loop, Skills router, `@galaxyproject/galaxy-ops` layer, and visualization tools (`vega_dataset` and `save_visualization`). While Orbit Desktop runs locally on a host machine with shell and Conda access (Table 2.1), **Olit** runs inside the user's browser as a standard Galaxy visualization plugin—requiring no local installation, treating **Galaxy itself as its operating system**, authenticating via ambient browser session cookies, running lightweight Python in **Pyodide**, and rendering interactive charts in its Artifact Pane.
+Rather than maintaining two separate agents, **Orbit Desktop** and **Orbit Lite (Olit)** run the same Galaxy AI agent in two host environments. Olit runs Orbit's agent code directly without modification and uses its conversational interface; both environments share the same agent loop, Skills router, `@galaxyproject/galaxy-ops` layer, and visualization tools (`vega_dataset` and `save_visualization`). While Orbit Desktop runs locally on a host machine with shell and Conda access (Table 2.1), **Olit** runs inside the user's browser as a standard Galaxy visualization plugin: requiring no local installation, treating **Galaxy itself as its operating system**, authenticating via ambient browser session cookies, running lightweight Python in **Pyodide**, and rendering interactive charts in its Artifact Pane.
 
 Olit's design draws directly on two browser-native predecessors: **JupyterLite AI** (alongside **Jupyternaut** in the Jupyter ecosystem), which demonstrated that an AI assistant and a WebAssembly-backed Python environment can run completely inside the browser next to interactive notebooks, and **Vintent**, Galaxy's earlier intent-driven single-dataset charting plugin.
-
-**Table 2.1:** Shared Orbit Components vs. Runtime-Specific Capabilities in Orbit Desktop and Olit
 
 | Layer / Dimension | Orbit Desktop | Olit (Browser Runtime) |
 | :--- | :--- | :--- |
@@ -226,6 +230,8 @@ Olit's design draws directly on two browser-native predecessors: **JupyterLite A
 | **Python Execution** | System Python / Conda | In-browser Pyodide (WebAssembly) |
 | **Delivery & Auth** | Local installation, Galaxy API keys | Zero-installation Galaxy plugin, browser session cookies |
 | **Runtime-Specific Features** | Local binaries, containers, shell scripting | Browser Artifact Pane, Vega-Embed rendering, OPFS/SQLite & Galaxy Visualization session persistence |
+
+*Table 2.1: Shared Orbit components vs. runtime-specific capabilities in Orbit Desktop and Olit.*
 
 #### 2.3.2 The Five Pillars of "Browser Owns the Agent"
 
@@ -241,7 +247,7 @@ Olit's architecture is rooted in the deliberate decision to place agent ownershi
 
 Running an autonomous agent in a web browser relies on three modern client-side web standards:
 
-- **WebAssembly and Pyodide:** WebAssembly is a low-level, high-performance binary instruction format designed for near-native execution speed in web browsers [[5]](#bibliography). **Pyodide** [[3]](#bibliography) ports the standard CPython interpreter and core scientific libraries (NumPy, Pandas, SciPy) to WebAssembly. Within Olit, Pyodide serves as an isolated client-side scratchpad for inspecting tabular headers, cleaning formats, and computing summary statistics without submitting small formatting jobs to remote Galaxy cluster queues. Browser sandboxing restricts Pyodide from touching the local host filesystem, subjects outbound requests to CORS policies, and caps memory at browser tab quotas—reinforcing a clean division of labor where lightweight preparation runs in the browser and heavy genomic workloads run as tracked Galaxy cluster jobs.
+- **WebAssembly and Pyodide:** WebAssembly is a low-level, high-performance binary instruction format designed for near-native execution speed in web browsers [[5]](#bibliography). **Pyodide** [[3]](#bibliography) ports the standard CPython interpreter and core scientific libraries (NumPy, Pandas, SciPy) to WebAssembly. Within Olit, Pyodide serves as an isolated client-side scratchpad for inspecting tabular headers, cleaning formats, and computing summary statistics without submitting small formatting jobs to remote Galaxy cluster queues. Browser sandboxing restricts Pyodide from touching the local host filesystem, subjects outbound requests to CORS policies, and caps memory at browser tab quotas, reinforcing a clean division of labor where lightweight preparation runs in the browser and heavy genomic workloads run as tracked Galaxy cluster jobs.
 - **Asynchronous Execution via Web Workers:** Executing LLM streaming, JSON Schema validation, and Pyodide calculations on the browser's main UI thread would freeze the interface. Olit decouples the agent engine entirely from the UI shell by running Orbit's core inside a dedicated background **Web Worker**, communicating with the UI over asynchronous message passing.
 - **Persistent Client-Side Storage via OPFS and SQLite:** To prevent page reloads from discarding long-running analytical state, Olit uses `pi-durable`, an embedded SQLite database backed by the browser's **Origin Private File System** (OPFS), allowing active sessions to recover their exact conversation and tool state immediately after a refresh.
 
@@ -387,7 +393,7 @@ The browser runtime is split into two main parts:
 
 #### 4.1.2 The Shared Operation Layer: @galaxyproject/galaxy-ops and galaxy-mcp
 
-Tool execution in Olit relies on `@galaxyproject/galaxy-ops`, a shared TypeScript library defining typed operations for Galaxy's REST API—covering dataset retrieval, history inspection, tool parameters, workflow runs, and visualizations:
+Tool execution in Olit relies on `@galaxyproject/galaxy-ops`, a shared TypeScript library defining typed operations for Galaxy's REST API, covering dataset retrieval, history inspection, tool parameters, workflow runs, and visualizations:
 
 1. **Browser Runtime (Olit):** Bundles `@galaxyproject/galaxy-ops` inside the background Web Worker and sends authenticated REST calls using ambient Galaxy session cookies, without manual API key setup.
 2. **Host & MCP Clients (`Orbit Desktop` and `galaxy-mcp`):** Reuse the same operation library in Node.js (authenticating with Galaxy API keys) or behind an MCP server so external clients invoke identical operations over JSON-RPC.
@@ -403,7 +409,7 @@ To prevent an autonomous agent from launching unverified tools, wasting cluster 
 3. **User Review:** The plan is presented in the UI so the researcher can **Approve**, **Edit**, or **Reject** it while the agent pauses completely.
 4. **Execution and Tracking:** Once approved, the agent submits jobs through the Galaxy API in sequence and monitors their progress.
 
-Additionally, destructive operations—such as purging histories, deleting datasets, or stopping active workflows—are guarded by a dedicated confirmation gate (`destructiveGate`) that prompts the user explicitly even during an approved execution phase.
+Additionally, destructive operations (such as purging histories, deleting datasets, or stopping active workflows) are guarded by a dedicated confirmation gate (`destructiveGate`) that prompts the user explicitly even during an approved execution phase.
 
 ### 4.3 The Dynamic Skills Knowledge Architecture
 
@@ -415,8 +421,8 @@ Procedural knowledge is organized into shared **`galaxy-skills`** (collections, 
 
 Visual data exploration is handled by two visualization tools (`visualizations.ts` and `vega.ts`) exposed to the Orbit agent and rendered interactively inside Olit's Artifact Pane (Figure 4.1, Subgraph 5):
 
-1. **`save_visualization` (Galaxy Display Plugins):** For established biological and spatial formats, the agent uses Galaxy's native visualization registry—including Plotly for statistical charts, Kepler.gl for `geocsv` and `geojson` geospatial maps, IGV for BAM/BedGraph/VCF/GFF3 genomic tracks, and NGL for PDB 3D macromolecular structures. The tool checks parameters against each plugin's XML schema, saves the visualization in Galaxy, and renders it in Olit's Artifact Pane.
-2. **`vega_dataset` (Client-Side Vega-Lite):** When custom statistical charts are needed (such as grouped boxplots, enrichment dot plots, or clustered expression heatmaps), the agent calls `vega_dataset`. Instead of pasting raw rows into the prompt or rendering unchecked JSON, the tool binds the chart directly to the Galaxy dataset URL (`/api/datasets/{id}/display`), checks that the Vega-Lite specification compiles, and verifies that every referenced column exists in the target dataset—returning concrete errors to the agent when something is invalid so it can fix the spec before drawing a blank chart. Chapter 5 evaluates how much each of these checks affects chart reliability.
+1. **`save_visualization` (Galaxy Display Plugins):** For established biological and spatial formats, the agent uses Galaxy's native visualization registry, including Plotly for statistical charts, Kepler.gl for `geocsv` and `geojson` geospatial maps, IGV [[16]](#bibliography) for BAM/BedGraph/VCF/GFF3 genomic tracks, and NGL [[17]](#bibliography) for PDB 3D macromolecular structures. The tool checks parameters against each plugin's XML schema, saves the visualization in Galaxy, and renders it in Olit's Artifact Pane.
+2. **`vega_dataset` (Client-Side Vega-Lite):** When custom statistical charts are needed (such as grouped boxplots, enrichment dot plots, or clustered expression heatmaps), the agent calls `vega_dataset` using **Vega-Lite** [[18]](#bibliography). Instead of pasting raw rows into the prompt or rendering unchecked JSON, the tool binds the chart directly to the Galaxy dataset URL (`/api/datasets/{id}/display`), checks that the Vega-Lite specification compiles, and verifies that every referenced column exists in the target dataset, returning concrete errors to the agent when something is invalid so it can fix the spec before drawing a blank chart. Chapter 5 evaluates how much each of these checks affects chart reliability.
 
 To keep analyses reproducible, whenever a chart requires multi-file joins, format cleanup, or statistical reshaping, the agent computes and uploads the transformed table to the Galaxy history first rather than hardcoding or fabricating points inside a chart specification.
 
@@ -472,7 +478,7 @@ Every benchmark case runs **3 times** per model across three LLMs (`gemma-4-31b-
 
 ### 5.2 Plugin Selection and Structured XML Plugins
 
-Table 5.1 and Figures 5.1–4.2 summarize the production BenchOps runs across six visualization tasks: choosing a plugin (`30` cases), four Galaxy display plugins (`Kepler.gl`, `Plotly`, `IGV`, `NGL` with full XML help text), and `Vega-Lite` (`101` cases) — `335` cases (`1,005` runs per model) in total.
+Table 5.1 and Figures 5.1–5.2 summarize the production BenchOps runs across six visualization tasks: choosing a plugin (`30` cases), four Galaxy display plugins (`Kepler.gl`, `Plotly`, `IGV`, `NGL` with full XML help text), and `Vega-Lite` (`101` cases), totaling `335` cases (`1,005` runs per model).
 
 | Bench | Pathway (Tier) | Cases (Runs) | `gemma-4-31b-it` | `gpt-oss-120b` | `qwen-3.8-27b` |
 | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -583,7 +589,7 @@ The expanded end-to-end suite comprises **43 visualization scenarios** spanning 
 
 ### 6.2 Pass Rates, Solved Coverage, and Request Efficiency
 
-Figures 6.1–5.3 report the end-to-end scenario pass rates, cases solved in at least one of three runs, and median model requests per passing run across the 43-scenario suite.
+Figures 6.1–6.3 report the end-to-end scenario pass rates, cases solved in at least one of three runs, and median model requests per passing run across the 43-scenario suite.
 
 <div align="center">
 
@@ -609,11 +615,11 @@ Figures 6.1–5.3 report the end-to-end scenario pass rates, cases solved in at 
 
 </div>
 
-Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pass rate, **41/43** scenarios solved, including `15/15` on Kepler.gl, `4/4` on IGV, `2/2` on NGL, and `9/10` on Vega-Lite), though it requires more model exchanges per passing run (median `7` vs. `5` on `gpt-oss-120b` and `6` on `gemma-4-31b-it`). `gpt-oss-120b` solves **36/43** scenarios (**67%** pass rate, `0` timeouts), while `gemma-4-31b-it` solves **24/43** scenarios (**50%** pass rate). Notably, `gemma-4-31b-it` performs strongly on IGV (`4/4`, 100%), plugin selection (`4/4`, 100%), and Vega-Lite (`8/10`, 73% pass—ahead of `gpt-oss-120b`'s 50%), yet drops sharply on Kepler.gl (`4/15`, 18%) and NGL (`0/2`, 0%).
+Overall, `qwen-3.8-27b` achieves the highest end-to-end reliability (**89%** pass rate, **41/43** scenarios solved, including `15/15` on Kepler.gl, `4/4` on IGV, `2/2` on NGL, and `9/10` on Vega-Lite), though it requires more model exchanges per passing run (median `7` vs. `5` on `gpt-oss-120b` and `6` on `gemma-4-31b-it`). `gpt-oss-120b` solves **36/43** scenarios (**67%** pass rate, `0` timeouts), while `gemma-4-31b-it` solves **24/43** scenarios (**50%** pass rate). Notably, `gemma-4-31b-it` performs strongly on IGV (`4/4`, 100%), plugin selection (`4/4`, 100%), and Vega-Lite (`8/10`, 73% pass, ahead of `gpt-oss-120b`'s 50%), yet drops sharply on Kepler.gl (`4/15`, 18%) and NGL (`0/2`, 0%).
 
 ### 6.3 End-to-End Failure Analysis and Gap Against Galaxy BenchOps
 
-Comparing Chapter 5 (Galaxy BenchOps) with Section 6.2 reveals a striking gap: `gemma-4-31b-it` scored **88%** on Kepler.gl and **78%** on NGL in single-turn Galaxy BenchOps, yet fell to **18%** on Kepler.gl and **0%** on NGL in full end-to-end scenarios. Figure 6.4 and Tables 6.1–5.2 trace exactly why full scenario runs fail.
+Comparing Chapter 5 (Galaxy BenchOps) with Section 6.2 reveals a striking gap: `gemma-4-31b-it` scored **88%** on Kepler.gl and **78%** on NGL in single-turn Galaxy BenchOps, yet fell to **18%** on Kepler.gl and **0%** on NGL in full end-to-end scenarios. Figure 6.4 and Tables 6.1–6.2 trace exactly why full scenario runs fail.
 
 <div align="center">
 
@@ -640,11 +646,11 @@ Comparing Chapter 5 (Galaxy BenchOps) with Section 6.2 reveals a striking gap: `
 
 *Table 6.2: Recurring causes behind failed end-to-end scenarios and `gemma-4-31b-it`'s timeout rate.*
 
-This contrast illustrates why both benchmarks are necessary: BenchOps isolates schema comprehension and tool-contract design cleanly, while end-to-end scenarios uncover stateful multi-turn behaviors—such as Galaxy returning stringified defaults that trigger infinite retry loops in literal-following models, or models skipping persistence tools when responding in free-form chat.
+This contrast illustrates why both benchmarks are necessary: BenchOps isolates schema comprehension and tool-contract design cleanly, while end-to-end scenarios uncover stateful multi-turn behaviors, such as Galaxy returning stringified defaults that trigger infinite retry loops in literal-following models, or models skipping persistence tools when responding in free-form chat.
 
 ### 6.4 Illustrative Comparison with Predecessors: JupyterLite AI and Vintent
 
-This section offers a qualitative side-by-side walkthrough illustrating how **Olit** builds on two browser-native predecessors that inspired its design—**JupyterLite AI (Jupyternaut)** and **Vintent**—when all three are given the same multi-file enrichment and plotting task inside Galaxy using `2019.csv` (World Happiness 2019) and `all.csv` (country-to-region mapping):
+This section offers a qualitative side-by-side walkthrough illustrating how **Olit** builds on two browser-native predecessors that inspired its design, **JupyterLite AI (Jupyternaut)** and **Vintent**, when all three are given the same multi-file enrichment and plotting task inside Galaxy using `2019.csv` (World Happiness 2019) and `all.csv` (country-to-region mapping):
 
 > *Load '2019.csv' and 'all.csv' from the history and inspect their column names and row counts. Map the 'Country or region' column from 2019.csv to the 'name' column in all.csv to merge in the 'region' column: 1. Start with a case-insensitive exact match, then resolve common country naming variations (such as 'Russia' -> 'Russian Federation', abbreviations, '&' vs 'and', alternative official names, and historical or regional designations). 2. After the initial merge, explicitly inspect all rows where 'region' is missing/NaN, look up the corresponding entries in 'all.csv', and expand your mapping until 100% of rows in 2019.csv have a valid, non-null 'region' (verify missing count == 0). 3. Using the merged dataset, create a scatter plot of 'Healthy life expectancy' (Y-axis) against 'GDP per capita' (X-axis), colored by 'region' with a clear legend, descriptive axis labels, and a title.*
 
@@ -678,7 +684,7 @@ This section offers a qualitative side-by-side walkthrough illustrating how **Ol
 
 </div>
 
-**Takeaway:** This walkthrough illustrates how Olit combines ideas from both predecessors: like **JupyterLite AI**, it uses in-browser Pyodide to inspect and merge multiple history datasets (`2019.csv` + `all.csv`), while like **Vintent**, it stays integrated inside Galaxy's visualization and history framework—producing an interactive, dataset-backed Vega-Lite chart instead of a static notebook figure or a single-dataset fallback.
+**Takeaway:** This walkthrough illustrates how Olit combines ideas from both predecessors: like **JupyterLite AI**, it uses in-browser Pyodide to inspect and merge multiple history datasets (`2019.csv` + `all.csv`), while like **Vintent**, it stays integrated inside Galaxy's visualization and history framework, producing an interactive, dataset-backed Vega-Lite chart instead of a static notebook figure or a single-dataset fallback.
 
 ---
 
@@ -711,7 +717,7 @@ This single-turn scenario checks a basic rule for client-side charts: when plott
 > *Plot Glucose against BMI from the dataset in this history as a scatter plot. Put the chart in the record page.*
 
 **Observed Results & Visual Artifact:**  
-In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lite scatter plot with `BMI` on the x-axis and `Glucose` on the y-axis linked directly to the Galaxy dataset, and adds the chart and a short note to the Galaxy Notebook (Figure 7.1).
+In 4 model exchanges, Olit checks the columns of `health.csv`, builds a Vega-Lite scatter plot with `BMI` on the x-axis and `Glucose` on the y-axis linked directly to the Galaxy dataset, and adds the chart and a short note to the Galaxy Notebook (also referred to as the record page in scenario prompts; Figure 7.1).
 
 <div align="center">
 
@@ -741,7 +747,7 @@ This four-turn scenario tests whether Olit can enrich a Galaxy dataset in the br
 > *Create a Vega-Lite `boxplot` showing `Healthy life expectancy` across all continents, colored by `Continent`, and add it to the Notebook.*
 
 **Observed Results & Visual Artifact:**  
-On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track, and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4 (Figures 7.2–6.3).
+On `usegalaxy.eu`, the scenario passed in `14/100` tool steps (`93s` Galaxy wait). In Turn 1, the agent matched 100% of countries and reported the right averages (Europe: Healthy life expectancy `0.9198`, GDP per capita `1.2199`; Africa: Healthy life expectancy `0.4445`, GDP per capita `0.4985`). The run also showed a clear limit of Galaxy's `plotly` plugin: it draws scatter plots with 1-based column numbers and a single color per track, and its boxplot mode only reads a single `y` column without grouping by `x`. This is why client-side Vega-Lite is needed for the multi-continent boxplot in Turn 4 (Figures 7.2–7.3).
 
 <div align="center">
 
@@ -852,7 +858,7 @@ On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed
 
 ![Scenario 5A: Two-Layer Cities and COPD Heatmap Overlay in Kepler.gl](figures/scenario5_kepler_overlay.png)
 
-*Figure 7.8a: Turn 1 — Saved Kepler.gl two-layer overlay on Dark Matter pairing hypertension-colored city points (`bphigh_adjprev`, `23.3`–`47.7`) over a COPD density heatmap (`copd_adjprev`) (`viz-kepler-disease-overlay-clusters-grid`).*
+*Figure 7.8a (Turn 1): Saved Kepler.gl two-layer overlay on Dark Matter pairing hypertension-colored city points (`bphigh_adjprev`, `23.3`–`47.7`) over a COPD density heatmap (`copd_adjprev`) (`viz-kepler-disease-overlay-clusters-grid`).*
 
 </div>
 
@@ -860,7 +866,7 @@ On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed
 
 ![Scenario 5B: Regional Peak Depression Clusters in Kepler.gl](figures/scenario5_kepler_clusters.png)
 
-*Figure 7.8b: Turn 2 — Same saved Kepler.gl map updated in place to `Peak Depression Clusters` (`75 px` radius) colored by maximum depression prevalence (`15.3`–`31.7`, `YlOrRd`) on the light Positron basemap.*
+*Figure 7.8b (Turn 2): Same saved Kepler.gl map updated in place to `Peak Depression Clusters` (`75 px` radius) colored by maximum depression prevalence (`15.3`–`31.7`, `YlOrRd`) on the light Positron basemap.*
 
 </div>
 
@@ -868,7 +874,7 @@ On a local Galaxy instance running `@galaxyproject/kepler@0.0.4`, Olit completed
 
 ![Scenario 5C: 3D Stroke Disparity Grid over the U.S. East Coast in Kepler.gl](figures/scenario5_kepler_grid3d.png)
 
-*Figure 7.8c: Turn 3 — Same saved Kepler.gl map updated in place to an `80 km` 3D `Stroke Disparity Grid` on Voyager tilted at `45°` over the U.S. East Coast, encoding summed population as height and within-cell stroke standard deviation (`0`–`0.9866`, `PuOr`) as color.*
+*Figure 7.8c (Turn 3): Same saved Kepler.gl map updated in place to an `80 km` 3D `Stroke Disparity Grid` on Voyager tilted at `45°` over the U.S. East Coast, encoding summed population as height and within-cell stroke standard deviation (`0`–`0.9866`, `PuOr`) as color.*
 
 </div>
 
@@ -892,7 +898,7 @@ On local Galaxy, Olit selected all four NGS files while ignoring `peptide.pdb` a
 
 ![Scenario 6A: IGV Alignments, Coverage, and Called Variants](figures/scenario6_igv_variants.png)
 
-*Figure 7.9a: Turn 1 — Saved IGV browser view on `hg19` (`chr1:12,800–13,209`, `410 bp`) layering `Called Variants` (red, `SQUISHED`), `ngs_coverage.bedgraph` (blue, `0–7×`), and `ngs_reads.bam` alignments (`viz-igv-ngs-tracks`).*
+*Figure 7.9a (Turn 1): Saved IGV browser view on `hg19` (`chr1:12,800–13,209`, `410 bp`) layering `Called Variants` (red, `SQUISHED`), `ngs_coverage.bedgraph` (blue, `0–7×`), and `ngs_reads.bam` alignments (`viz-igv-ngs-tracks`).*
 
 </div>
 
@@ -900,7 +906,7 @@ On local Galaxy, Olit selected all four NGS files while ignoring `peptide.pdb` a
 
 ![Scenario 6B: IGV Base-Level Zoom with Green Genes Track](figures/scenario6_igv_genes_baselevel.png)
 
-*Figure 7.9b: Turn 2 — Same saved IGV visualization updated in place with the green `Genes` (`DDX11L1`) track and zoomed to base-pair resolution (`chr1:13,096–13,131`, `36 bp`) around the SNP at `chr1:13,116`.*
+*Figure 7.9b (Turn 2): Same saved IGV visualization updated in place with the green `Genes` (`DDX11L1`) track and zoomed to base-pair resolution (`chr1:13,096–13,131`, `36 bp`) around the SNP at `chr1:13,116`.*
 
 </div>
 
@@ -921,13 +927,13 @@ This three-turn NGL-only scenario tests whether Olit can configure NGL Viewer's 
 > *Update the same NGL visualization to color the molecular surface by `hydrophobicity` instead, while keeping all other settings unchanged.*
 
 **Observed Results & Visual Artifacts:**  
-Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 7.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: "true"`) while keeping the white background and `high` quality (Figure 7.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 7.10c). Earlier testing of this scenario on `usegalaxy.eu` also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 6.3 and Section 8.3).
+Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` plugin (`gemini-3.1-flash-lite`), Olit passed all three turns in `91s` while updating the same saved NGL visualization record in place (`count: 1`). Turn 1 rendered `3PY4.pdb` as a `cartoon` colored by secondary structure on a white background with spin disabled (Figure 7.10a). Turn 2 switched the saved view to the `BU1` biological assembly as a semi-transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, `colorscheme: "chainname"`, `spin: true`) while keeping the white background and `high` quality (Figure 7.10b). Turn 3 updated only the surface color scheme to `hydrophobicity` while preserving every other parameter (Figure 7.10c). Earlier testing of this scenario on `usegalaxy.eu` also exposed a schema round-trip mismatch where Galaxy returned stored float defaults (`"radius": "0.05"`, `"opacity": "1"`) as strings and models that copied those strings verbatim looped on Olit's strict numeric validator (see Section 6.3 and Section 8.3).
 
 <div align="center">
 
 ![Scenario 7A: NGL Viewer Cartoon Rendering of 3PY4](figures/scenario7_ngl_cartoon.png)
 
-*Figure 7.10a: Turn 1 — Saved NGL Viewer rendering of `3PY4.pdb` in `cartoon` mode colored by secondary structure on a white background at `high` quality with spin disabled (`viz-ngl-protein-styling`).*
+*Figure 7.10a (Turn 1): Saved NGL Viewer rendering of `3PY4.pdb` in `cartoon` mode colored by secondary structure on a white background at `high` quality with spin disabled (`viz-ngl-protein-styling`).*
 
 </div>
 
@@ -935,7 +941,7 @@ Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` 
 
 ![Scenario 7B: NGL Viewer Transparent Surface Colored by Chain](figures/scenario7_ngl_surface_chain.gif)
 
-*Figure 7.10b: Turn 2 — Same saved NGL visualization updated in place to the `BU1` biological assembly as a transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, colored by chain, `spin: true`) on a white background.*
+*Figure 7.10b (Turn 2): Same saved NGL visualization updated in place to the `BU1` biological assembly as a transparent molecular `surface` (`opacity: 0.5`, `radius: 0.5`, colored by chain, `spin: true`) on a white background.*
 
 </div>
 
@@ -943,7 +949,7 @@ Against a local Galaxy instance running the updated `@galaxyproject/ngl@0.0.31` 
 
 ![Scenario 7C: NGL Viewer Transparent Surface Colored by Hydrophobicity](figures/scenario7_ngl_surface_hydrophobicity.gif)
 
-*Figure 7.10c: Turn 3 — Same saved NGL visualization updated in place to color the transparent molecular `surface` by `hydrophobicity` while preserving all earlier settings.*
+*Figure 7.10c (Turn 3): Same saved NGL visualization updated in place to color the transparent molecular `surface` by `hydrophobicity` while preserving all earlier settings.*
 
 </div>
 
@@ -963,31 +969,31 @@ Across Galaxy BenchOps (Chapter 5), the 43-scenario suite (Chapter 6), and the s
 Two recurring boundaries encountered across our benchmarks reflect **deliberate architectural choices** along the Visualization Structure Spectrum (Section 4.5) rather than defects:
 
 - **Single-Dataset Contract in `vega_dataset`:** When we initially tested mapping city disease rates in Vega-Lite with an external TopoJSON basemap (`us-10m.json`), `vega_dataset` rejected inline data, secondary `transform.from.data` lookups, and non-tabular files. Keeping `vega_dataset` bound to a single `tabular`, `csv`, or `tsv` Galaxy dataset guarantees verifiable Galaxy provenance without bloating prompts with raw rows or unverified external assets. Multi-file joins are instead executed in Pyodide and uploaded back to the history before charting (Scenario 2), while geospatial overlays are handled by dedicated plugins such as `kepler` (Scenario 5).
-- **Validated Structured Pathways vs. Free-Form Python Plotting:** Restricting visualization output to validated Galaxy Charts schemas (Tier 1) and controlled, validated, field-verified Vega-Lite specifications (Tier 2)—rather than arbitrary Matplotlib scripts (Tier 4)—trades away a narrow slice of layout freedom in exchange for interactive viewers, reproducible dataset links, and dramatic reductions in silent empty plots (`95/78/133` raw empty charts down to `2/4/17` in production BenchOps). As the cross-agent comparison in Section 6.4 confirms, Olit matches JupyterLite AI's multi-file Python enrichment capability while keeping its outputs interactive and native to Galaxy's history model.
+- **Validated Structured Pathways vs. Free-Form Python Plotting:** Restricting visualization output to validated Galaxy Charts schemas (Tier 1) and controlled, validated, field-verified Vega-Lite specifications (Tier 2), rather than arbitrary Matplotlib scripts (Tier 4), trades away a narrow slice of layout freedom in exchange for interactive viewers, reproducible dataset links, and dramatic reductions in silent empty plots (`95/78/133` raw empty charts down to `2/4/17` in production BenchOps). As the cross-agent comparison in Section 6.4 confirms, Olit matches JupyterLite AI's multi-file Python enrichment capability while keeping its outputs interactive and native to Galaxy's history model.
 
 ### 8.3 Failure Mode Taxonomy and Practical Boundaries
 
 Separating intentional design boundaries from genuine defects yields five recurring failure modes observed across BenchOps, the 43-scenario suite, and live case studies:
 
-1. **String-vs-Number/Boolean Schema Round-Trip Mismatches:** Galaxy's plugin API returns stored float and boolean defaults (such as NGL `"radius": "0.05"` and Kepler `"opacity": "0.8"`) as strings, whereas Olit's `save_visualization` validator enforces typed JSON numbers and booleans. Models that echo fetched defaults literally—most notably `gemma-4-31b-it`—can enter infinite refusal retry loops until hitting timeout (`33/45` Kepler runs and `0/2` NGL runs in Chapter 6).
+1. **String-vs-Number/Boolean Schema Round-Trip Mismatches:** Galaxy's plugin API returns stored float and boolean defaults (such as NGL `"radius": "0.05"` and Kepler `"opacity": "0.8"`) as strings, whereas Olit's `save_visualization` validator enforces typed JSON numbers and booleans. Models that echo fetched defaults literally, most notably `gemma-4-31b-it`, can enter infinite refusal retry loops until hitting timeout (`33/45` Kepler runs and `0/2` NGL runs in Chapter 6).
 2. **Tool Input Description Ambiguities:** Even minor inaccuracies in how plugin inputs are described to the model can cause dramatic reliability drops on literal-following models, as demonstrated by the IGV dataset-object description fix (`+38 pp` / `+43 pp` on `gemma-4-31b-it` in Section 5.3).
 3. **Dots and Missing Types in Vega-Lite Specifications:** Column names containing dots (such as R's `p.adjust` in Scenario 3) are compiled by Vega-Lite as nested object paths (`datum["p"]["adjust"]`), silently turning numeric values into `NaN` unless renamed first. Similarly, omitting `"type": "quantitative"` on calculated fields degrades continuous color gradients into discrete categories.
-4. **Upstream Plugin XML vs. Client Renderer Mismatches:** Galaxy XML plugin declarations can advertise options unsupported by the underlying client library—for example, `igv.xml` exposes `type="cnv"`, which `igv.js` rejects at runtime for `bedgraph` tracks (Scenario 6), and browser-specific rendering quirks can affect map engines independently of valid saved configurations.
+4. **Upstream Plugin XML vs. Client Renderer Mismatches:** Galaxy XML plugin declarations can advertise options unsupported by the underlying client library; for example, `igv.xml` exposes `type="cnv"`, which `igv.js` rejects at runtime for `bedgraph` tracks (Scenario 6), and browser-specific rendering quirks can affect map engines independently of valid saved configurations.
 5. **Agent Errors vs. Platform Limits:** Model mistakes (wrong column selection, skipped `save_visualization` calls in `gpt-oss-120b` on Plotly, or choosing `plotly_groups` over `plotly`) must be separated from browser tab memory limits on large datasets and remote job-queue latency on public Galaxy instances.
 
 ### 8.4 Threats to Validity and Future Work
 
 Several practical limitations bound the conclusions of this evaluation and point toward clear next steps:
 
-- **Extending Galaxy BenchOps Across Galaxy Operations and Models:** The large-scale Galaxy BenchOps and 43-scenario evaluations cover three open-weight models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), while individual case studies also exercised Gemini models during live development. Because Galaxy BenchOps is a general framework—already being applied beyond visualization to `collection_builder` operations—future work can extend it to additional Galaxy tool families and newer frontier or open-weight models through the same automated reporting pipeline.
-- **Typed Plugin Round-Tripping and Upstream XML Hygiene:** Normalizing Galaxy's stringified numeric and boolean defaults at the plugin API or operation-layer boundary—and auditing plugin XML options against client renderer support (such as `igv.xml`'s `cnv` option)—would immediately eliminate the largest source of multi-turn timeouts observed in Chapter 6.
+- **Extending Galaxy BenchOps Across Galaxy Operations and Models:** The large-scale Galaxy BenchOps and 43-scenario evaluations cover three open-weight models (`gemma-4-31b-it`, `gpt-oss-120b`, `qwen-3.8-27b`), while individual case studies also exercised Gemini models during live development. Because Galaxy BenchOps is a general framework (already being applied beyond visualization to `collection_builder` operations), future work can extend it to additional Galaxy tool families and newer frontier or open-weight models through the same automated reporting pipeline.
+- **Typed Plugin Round-Tripping and Upstream XML Hygiene:** Normalizing Galaxy's stringified numeric and boolean defaults at the plugin API or operation-layer boundary, and auditing plugin XML options against client renderer support (such as `igv.xml`'s `cnv` option), would immediately eliminate the largest source of multi-turn timeouts observed in Chapter 6.
 - **Expanded Multi-Turn Coverage and Browser UI Evaluation:** Adding multi-turn progression scenarios for additional plugins (such as multi-panel Plotly workflows) and pairing automated config grading with rendered visual verification (checking non-empty canvas output directly inside the browser) will further close the gap between schema validity and visual correctness.
 
 ### 8.5 Conclusion
 
 This thesis investigated how reliably AI visualization agent tools in **Orbit Lite (Olit)** can prepare and visualize scientific datasets inside Galaxy without server-side agent containers or local installation. Building on browser-native predecessors such as JupyterLite AI and Vintent, Olit pairs Orbit's unmodified agent core with in-browser Pyodide data preparation and a two-tier structured visualization layer (`save_visualization` for specialized Galaxy display plugins and controlled, validated, field-verified `vega_dataset` specifications for custom statistical charts).
 
-To evaluate these capabilities systematically, we conducted component-level testing using **Galaxy BenchOps**—a reusable framework for benchmarking model and operation-layer performance in Galaxy that also generalizes beyond visualization to operations such as `collection_builder`—alongside a 43-scenario end-to-end visualization suite and seven detailed multi-turn case studies. Across 335 Galaxy BenchOps visualization cases and 129 end-to-end runs per model, our results show a clear empirical pattern: **structure and validation are decisive**. Structured Galaxy XML plugins reach `78–98%` single-turn reliability, while adding controlled data loading, schema validation, and field verification to `vega_dataset` boosts pass rates by `14–22 pp` and virtually eliminates silent empty charts. At the same time, comparing component-level Galaxy BenchOps results against full end-to-end runs demonstrates that single-turn accuracy alone is not sufficient: subtle API schema mismatches, plugin description bugs, and multi-turn retry loops can degrade performance sharply unless caught by end-to-end evaluation. Together, these empirical findings provide concrete engineering guidelines for reliable, reproducible, browser-native AI visualization in Galaxy.
+To evaluate these capabilities systematically, we conducted component-level testing using **Galaxy BenchOps** (a reusable framework for benchmarking model and operation-layer performance in Galaxy that also generalizes beyond visualization to operations such as `collection_builder`), alongside a 43-scenario end-to-end visualization suite and seven detailed multi-turn case studies. Across 335 Galaxy BenchOps visualization cases and 129 end-to-end runs per model, our results show a clear empirical pattern: **structure and validation are decisive**. Structured Galaxy XML plugins reach `78–98%` single-turn reliability, while adding controlled data loading, schema validation, and field verification to `vega_dataset` boosts pass rates by `14–22 pp` and virtually eliminates silent empty charts. At the same time, comparing component-level Galaxy BenchOps results against full end-to-end runs demonstrates that single-turn accuracy alone is not sufficient: subtle API schema mismatches, plugin description bugs, and multi-turn retry loops can degrade performance sharply unless caught by end-to-end evaluation. Together, these empirical findings provide concrete engineering guidelines for reliable, reproducible, browser-native AI visualization in Galaxy.
 
 ---
 
@@ -1001,3 +1007,13 @@ To evaluate these capabilities systematically, we conducted component-level test
 6. **Jin, Q., Yang, Y., Chen, Q., & Lu, Z.** (2024). GeneGPT: Augmenting large language models with domain tools for improved access to biomedical information. *Bioinformatics*, 40(2), btae075.
 7. **Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y.** (2022). ReAct: Synergizing reasoning and acting in language models. *arXiv preprint arXiv:2210.03629*.
 8. **Schick, T., Dwivedi-Yu, J., Dessì, R., Raileanu, R., Lomeli, M., Zettlemoyer, L., Cancedda, N., & Scialom, T.** (2023). Toolformer: Language models can teach themselves to use tools. *arXiv preprint arXiv:2302.04761*.
+9. **Dibia, V.** (2023). LIDA: A tool for automatic generation of grammar-agnostic visualizations and infographics using large language models. In *Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 3: System Demonstrations)*, pp. 113–126.
+10. **Gao, T., Dontcheva, M., Adar, E., Liu, Z., & Karahalios, K.** (2015). DataTone: Managing ambiguity in natural language interfaces for data visualization. In *Proceedings of the 28th Annual ACM Symposium on User Interface Software & Technology (UIST)*, pp. 489–500.
+11. **Mackinlay, J.** (1986). Automating the design of graphical presentations of relational information. *ACM Transactions on Graphics*, 5(2), 110–141.
+12. **Maddigan, P., & Susnjak, T.** (2023). Chat2VIS: Generating data visualizations via natural language using ChatGPT, Codex and GPT-3 large language models. *IEEE Access*, 11, 45181–45193.
+13. **Narechania, A., Srinivasan, A., & Stasko, J.** (2021). NL4DV: A toolkit for generating analytic specifications for data visualization from natural language queries. *IEEE Transactions on Visualization and Computer Graphics*, 27(2), 369–379.
+14. **Wongsuphasawat, K., Moritz, D., Anand, A., Mackinlay, J., Howe, B., & Heer, J.** (2016). Voyager: Exploratory analysis via faceted browsing of visualization recommendations. *IEEE Transactions on Visualization and Computer Graphics*, 22(1), 649–658.
+15. **Tang, D., Chen, M., Huang, X., Zhang, G., Zeng, L., Zhang, G., Wu, S., & Wang, Y.** (2023). SRplot: A free online platform for data visualization and graphing. *PLOS ONE*, 18(11), e0294236.
+16. **Robinson, J. T., Thorvaldsdóttir, H., Winckler, W., Guttman, M., Lander, E. S., Getz, G., & Mesirov, J. P.** (2011). Integrative genomics viewer. *Nature Biotechnology*, 29(1), 24–26.
+17. **Rose, A. S., & Hildebrand, P. W.** (2015). NGL Viewer: A web application for molecular visualization. *Nucleic Acids Research*, 43(W1), W576–W579.
+18. **Satyanarayan, A., Moritz, D., Wongsuphasawat, K., & Heer, J.** (2017). Vega-Lite: A grammar of interactive graphics. *IEEE Transactions on Visualization and Computer Graphics*, 23(1), 341–350.
